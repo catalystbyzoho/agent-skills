@@ -6,7 +6,7 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
@@ -14,6 +14,8 @@ jobs:
 
   release:
     needs: validate
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
@@ -42,30 +44,6 @@ jobs:
             --exclude "*.DS_Store"
           cd skills && zip -r ../catalyst-skills-only.zip . --exclude "*.DS_Store" && cd .. && zip catalyst-skills-only.zip README.md
 
-          # Codex directory ZIP: one plugin root, OpenAI path rules, no lifecycle hooks.
-          stage="$(mktemp -d)"
-          mkdir -p "$stage/.codex-plugin" "$stage/assets"
-          cp -R skills "$stage/skills"
-          cp platforms/codex/.mcp.json "$stage/.mcp.json"
-          cp platforms/codex/assets/catalyst_logo.svg "$stage/assets/catalyst_logo.svg"
-          cp LICENSE "$stage/LICENSE"
-          node -e '
-            const fs = require("fs");
-            const manifest = JSON.parse(fs.readFileSync(".codex-plugin/plugin.json", "utf8"));
-            manifest.mcpServers = "./.mcp.json";
-            delete manifest.hooks;
-            if (manifest.interface) {
-              manifest.interface.composerIcon = "./assets/catalyst_logo.svg";
-              manifest.interface.logo = "./assets/catalyst_logo.svg";
-              if (Array.isArray(manifest.interface.capabilities)) {
-                manifest.interface.capabilities = manifest.interface.capabilities.filter((item) => item !== "Hooks");
-              }
-            }
-            fs.writeFileSync(process.argv[1], JSON.stringify(manifest, null, 2) + "\n");
-          ' "$stage/.codex-plugin/plugin.json"
-          (cd "$stage" && zip -r "$OLDPWD/catalyst-codex-plugin.zip" . --exclude "*.DS_Store")
-          rm -rf "$stage"
-
       - name: Create GitHub Release
         if: steps.tag.outputs.exists == 'false'
         uses: softprops/action-gh-release@v3
@@ -82,9 +60,7 @@ jobs:
             |----------|----------|
             | `catalyst-agent-skills.zip` | Full repository (excludes `.git` and `.github/workflows`; includes the marketplace files in `.claude-plugin`, `.cursor-plugin`, `.agents/plugins` and `.github/plugin`) |
             | `catalyst-skills-only.zip` | Skill folders + `README.md` at root (no `skills/` wrapper) |
-            | `catalyst-codex-plugin.zip` | Codex plugin package for OpenAI directory upload: `.codex-plugin/plugin.json`, `.mcp.json`, `skills/`, `assets/`, and `LICENSE` |
           files: |
             catalyst-agent-skills.zip
             catalyst-skills-only.zip
-            catalyst-codex-plugin.zip
           make_latest: true

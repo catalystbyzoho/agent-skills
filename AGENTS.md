@@ -156,7 +156,7 @@ Every skill carries its own semver in `metadata.version` (`MAJOR.MINOR.PATCH`). 
 | Same fix applied across many skills | Bump each affected skill separately (usually PATCH each). |
 | Two open PRs touch the same skill | Each bumps from `main`. The one that merges second rebases and bumps again from the new `main` value — a conflict on the `version:` line is expected; resolve it by re-bumping, never by keeping either side as-is. |
 | Changes only outside `skills/` | No skill bump: evals, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, CI, plugin manifests. |
-| Plugin version (`manifest.source.json`, synced to every platform manifest) | One unified version for all plugins. Any skill change bumps it in the same PR: run `node tools/bump-plugin-version.js` (level derived from the skill bumps: PATCH, MINOR for a new skill or any MINOR bump, MAJOR for a MAJOR bump or removed skill; pass `patch\|minor\|major` to override). It bumps from the last published `vMAJOR.MINOR.PATCH` tag, so re-running is a no-op. `scripts/check-versions.sh` fails if it was not bumped. |
+| Plugin version (`manifest.source.json`, synced to every platform manifest) | One unified version for all plugins. Any skill change bumps it in the same PR: run `node tools/bump-plugin-version.js` (level derived from the skill bumps: PATCH, MINOR for a new skill or any MINOR bump, MAJOR for a MAJOR bump or removed skill; pass `patch\|minor\|major` to override). It bumps from the last published `vMAJOR.MINOR.PATCH` tag or the base branch plugin version if no such tag exists. `scripts/check-versions.sh` fails if it was not bumped. |
 
 ### Check before opening a PR
 
@@ -174,7 +174,7 @@ It lists every changed skill with its old and new version and fails if a changed
 - Do not create reference files that duplicate content already in another service's references. Cross-link instead.
 - Do not use the headings "Troubleshooting", "Gotchas", or "Known Issues" — use `## Common Errors`.
 - Do not skip the `## How It Works` section. Agents rely on it for decision flow.
-- Do not set `version: "1.0.0"` on new skills — start them at `2.0.0`. The plugin version `1.0.0` is separate from skill versions.
+- Start new skills at `2.0.0`. The plugin version `2.2.0` is separate from skill versions.
 - Do not use decorative emoji in headings or prose. Only two uses are allowed: `⚠️` for inline warning callouts, and `✅`/`❌` as Yes/No cells in availability tables. Literal CLI output quoted in a code block is left verbatim.
 
 ---

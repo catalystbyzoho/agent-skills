@@ -2,14 +2,10 @@
 
 ## Installation
 
-From a clone of this repo (the plugin manifest is `.antigravity-plugin/plugin.json`):
-
 ```bash
-git clone https://github.com/catalystbyzoho/agent-skills.git
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
 cd agent-skills
-agy plugin validate .
 agy plugin install .
-agy plugin list        # catalyst-by-zoho is installed and stays disabled until DC_DOMAIN is set
 ```
 
 Restart the Antigravity session after installing. The plugin ships skills, the `catalyst-reviewer` agent (`agents/`), the always-on rules (`rules/AGENTS.md`, generated from `CATALYST.md`), two hooks (`hooks.json`, scripts in `platforms/antigravity/hooks/`) and the Zoho MCP server (`mcp_config.json`, generated). Antigravity only loads these from the plugin root, so they are not under `platforms/`.
@@ -23,7 +19,7 @@ Skills load from `skills/`. To verify, open Antigravity in your Catalyst project
 | Hook | Event | Purpose |
 |------|-------|---------|
 | `catalyst-session-start` | `SessionStart` | Reads `.catalystrc`, injects project/environment context and MCP guidance (only in Catalyst projects) |
-| `catalyst-guard` | `PreToolUse` (`run_command`) | Asks for confirmation before `catalyst deploy` and `*:delete` / `*:remove` / `*:destroy` commands |
+| `catalyst-guard` | `PreToolUse` (`run_command`) | Asks before running Catalyst commands unless every invocation is a known read or supported preview |
 
 ## MCP Setup
 
@@ -50,7 +46,7 @@ The plugin's `mcp_config.json` defines one Zoho MCP server, `zcatalyst`, whose U
 
 ## Pre-flight Checklist
 
-- [ ] `catalyst login` has been run in your terminal (`catalyst login --dc <dc> --non-interactive` on CLI 2.x)
+- [ ] `catalyst login` has been run in your terminal (for unattended CLI 2.x login, see [setup-common.md](setup-common.md))
 - [ ] `catalyst init` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
 - [ ] `agy plugin list` shows `catalyst-by-zoho` installed

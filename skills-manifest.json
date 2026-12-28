@@ -71,13 +71,13 @@
         "name": "catalyst-basics",
         "description": "Core Catalyst project setup — directory structure, environments, CLI commands, and all Catalyst IDs (Project ID, ZAID, Table ID, Segment ID, Org ID). Trigger on 'start a Catalyst project', 'what is .catalystrc', 'where do I find my Table ID', 'difference between Development and Production', 'security review', 'secure my app', 'harden my Catalyst app', 'is my app ready to go live', 'collaborator permissions', 'MFA for collaborators', or any Catalyst ID or CLI question.",
         "metadata": {
-          "version": "2.3.0"
+          "version": "2.2.0"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:297e7ce08ef2a33af981efe42b6617b0ee6de6d9c18a8b3fe323b496852e8812",
+          "digest": "sha256:654ecf7cb3c2c52c612f7e7353acebdf715070ac712b25b73b7b08c8227e4459",
           "size": 7732
         },
         {
@@ -97,13 +97,13 @@
         },
         {
           "uri": "skill://catalyst-basics/references/preflight.md",
-          "digest": "sha256:7f5eb4ecabf6d790793eef2efde378eaef8b014d722aead5e82a74cb99d00f9f",
-          "size": 13072
+          "digest": "sha256:a32e12c9e6d5b0e1ed9cd49d853e43dec68f3353c77c791d4471eb0ac4a30324",
+          "size": 12924
         },
         {
           "uri": "skill://catalyst-basics/references/project-basics.md",
-          "digest": "sha256:44b712900631d4a38654aefab56342767815a81fec355b73a526591e6440d841",
-          "size": 12604
+          "digest": "sha256:0cb7f17562098fa7343fcd17533c4bad16a5ae6fa4f094f2274de291477c18f3",
+          "size": 12421
         },
         {
           "uri": "skill://catalyst-basics/references/quick-start.md",
@@ -117,38 +117,38 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/antigravity.md",
-          "digest": "sha256:b485fdc88925b084c46feafa3eacb7a4446588389dfb9bcc26b872642fdc00d0",
-          "size": 3819
+          "digest": "sha256:b9b2677fdc3fa8d4e9d58e659bdf616cf3afec0129b09bcc99e57affc0d14722",
+          "size": 3643
         },
         {
           "uri": "skill://catalyst-basics/references/setup/claude-code.md",
-          "digest": "sha256:9b33aae2ff7102eb6284e931cd7548801759c0a6560889805e52d70b31f1761d",
-          "size": 3710
+          "digest": "sha256:459399d8776388ac50932af8eac5fb1b0baf2446854ea13a95d81b161fdfa892",
+          "size": 1773
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
-          "digest": "sha256:6ddcd562ff25817333763ca6cd61fd2115248f1eefb6004dc013dd7d2845efb0",
-          "size": 3360
+          "digest": "sha256:956fc8fe81d11ec9c7fd790cba7ac2ee8af662adb44e548e890eb88fb570e090",
+          "size": 3393
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
-          "digest": "sha256:2350271153dc7ef1fe179f55be07307e69167873851d875488b3ebbb5760262c",
-          "size": 6571
+          "digest": "sha256:52eab5c06d39da9d4d831b7c3a6ec5b4c997147accce7bfc6ae1f40fa96e9c08",
+          "size": 6395
         },
         {
           "uri": "skill://catalyst-basics/references/setup/github-copilot.md",
-          "digest": "sha256:dc298580608d7bc7ef95eb1766553a1a25bf84f2ae3607da24e4aeeafca2b4eb",
-          "size": 3449
+          "digest": "sha256:d50b3a8e910786a292a4b9164b9efa29e00336b931c471c3449e37ce03d72eaf",
+          "size": 1880
         },
         {
           "uri": "skill://catalyst-basics/references/setup/setup-common.md",
-          "digest": "sha256:566f1c79e3ed9a3cdb87d8cc56e26b50123aa10512d8cf8c1ceff4c37d27ba24",
-          "size": 2836
+          "digest": "sha256:3f54cccc458cb554e143a9d824cc8cc20d5bb72cef51955f25b8e25fc9cfdb68",
+          "size": 1623
         },
         {
           "uri": "skill://catalyst-basics/references/setup/vscode.md",
-          "digest": "sha256:59ccb33abede6d3b2424e140286b2c408e53472076e7b8b6d24fa7cb8a1cb1e1",
-          "size": 2140
+          "digest": "sha256:bd942f243d2b5f455cabd591e403b8c1e3f3e7bd5ac8e2d3f9f1a10a8c7d720c",
+          "size": 2288
         }
       ]
     },
@@ -164,8 +164,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-by-zoho/SKILL.md",
-          "digest": "sha256:bad911ef5ace2a2c6ea23713556af68fec3b7c44ee8db00b51251cf335fa0a40",
-          "size": 18431
+          "digest": "sha256:dca447ce23d4e588142b2b2d52f60cb2f7d742acd2be5c6bbdbe34a6248f44fa",
+          "size": 18232
         },
         {
           "uri": "skill://catalyst-by-zoho/references/skill-feedback.md",
@@ -577,19 +577,19 @@
         "description": "Catalyst Zoho MCP — manage Catalyst infrastructure (tables, buckets, cache) via CatalystbyZoho_* MCP tools using natural language. Trigger on 'Zoho MCP', 'MCP tools', 'catalyst MCP', 'CatalystbyZoho', 'create table with AI', 'MCP setup', 'MCP config', 'global MCP server', 'infrastructure as conversation', 'MCP first', 'avoid Catalyst console', or 'use MCP instead of console'.",
         "compatibility": "Requires an MCP-capable AI host: Claude Desktop, VS Code with GitHub Copilot, or Cursor.",
         "metadata": {
-          "version": "2.4.0"
+          "version": "2.3.0"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-zoho-mcp/SKILL.md",
-          "digest": "sha256:d95362a4591829ccdd80a3923325129fd3e91735eda1455fbf979cefd026696f",
+          "digest": "sha256:97b2216ee5145ae166b2dd895cb6a65904ff4b3574ef807455c9414284927cb7",
           "size": 3927
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:a5fffd187ea120ccb72e3e3ac4368961069129d27b7d73163ace32db87f68bb7",
-          "size": 9171
+          "digest": "sha256:c71bfc54f6fb96cb12fddc2bb4ec41766301da6720142a2da558823b6e490868",
+          "size": 9511
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",

@@ -108,6 +108,8 @@ copilot mcp disable zcatalyst
 copilot mcp add --transport http zcatalyst-eu https://zcatalyst.zohomcp.eu/mcp/message
 ```
 
+Check `copilot mcp list` before switching. To move from EU to US, run `copilot mcp disable zcatalyst-eu` first. Then add the US server or run `copilot mcp enable zcatalyst-us` if it already exists. To return to IN, disable the current regional server and run `copilot mcp enable zcatalyst`. Check that only one Catalyst server is enabled.
+
 In VS Code, disable the plugin `zcatalyst` server and add the regional server under another name. Then complete the browser login for the new DC.
 
 ---

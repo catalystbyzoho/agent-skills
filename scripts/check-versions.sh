@@ -26,7 +26,6 @@ changed=$( { git diff --name-only "$base" -- skills; git ls-files --others --exc
 
 if [ -z "$changed" ]; then
   echo "No skill changes against $base_ref."
-  exit 0
 fi
 
 fail=0
@@ -59,21 +58,22 @@ for skill in $changed; do
   printf "%-28s %-8s %-8s %s\n" "$skill" "$old" "$now" "$status"
 done
 
-# The unified plugin version (manifest.source.json, synced to every platform manifest)
-# is compared with the last published vMAJOR.MINOR.PATCH tag. Date tags such as
-# v2026.11.26-87c18dc are not plugin versions. Until the first plugin tag exists,
-# the plugin version is 1.0.0.
-plugin_version() { sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1; }
+# Ignore date tags. Before the first semver tag, use the base plugin manifest.
+plugin_version() { node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version"; }
 plugin_now=$(plugin_version < manifest.source.json)
+base_file=manifest.source.json
+git cat-file -e "$base:$base_file" 2>/dev/null || base_file=.claude-plugin/plugin.json
+plugin_old=$(git show "$base:$base_file" | plugin_version)
 published=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 || true)
-if [ -z "$published" ]; then
-  plugin_old="unpublished"
-  if [ "$plugin_now" = "1.0.0" ]; then pstatus="ok (first marketplace version)"
-  else pstatus="FAIL: first marketplace plugin version must be 1.0.0"; fail=1; fi
-else
+if [ -n "$published" ] && greater "$published" "$plugin_old"; then
   plugin_old="$published"
-  if greater "$plugin_now" "$plugin_old"; then pstatus="ok"
-  else pstatus="FAIL: skills changed but plugin version not bumped"; fail=1; fi
+fi
+if greater "$plugin_now" "$plugin_old" || { [ -z "$changed" ] && [ "$plugin_now" = "$plugin_old" ]; }; then
+  pstatus="ok"
+elif [ "$plugin_now" = "$plugin_old" ]; then
+  pstatus="FAIL: skills changed but plugin version not bumped"; fail=1
+else
+  pstatus="FAIL: plugin version went down"; fail=1
 fi
 printf "%-28s %-8s %-8s %s\n" "(plugin)" "$plugin_old" "$plugin_now" "$pstatus"
 

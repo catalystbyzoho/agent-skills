@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-E42527" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-2.2.0-E42527" alt="Version 2.2.0">
   <img src="https://img.shields.io/badge/skills-20-1f1f1f" alt="20 skills">
   <img src="https://img.shields.io/badge/license-Apache%202.0-1f1f1f" alt="Apache 2.0 license">
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Copilot%20·%20Antigravity%20·%20Windsurf-1f1f1f" alt="Works with Claude Code, Codex, Cursor, Copilot, Antigravity and Windsurf">
@@ -57,19 +57,23 @@ A plugin install adds the skills, the session hook, and Catalyst MCP. `npx skill
 ### Claude Code
 
 ```
-/plugin marketplace add catalystbyzoho/agent-skills#v1.0.0
+/plugin marketplace add catalystbyzoho/agent-skills#v2.2.0
 /plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
 
-The plugin starts on IN. Change the data center in plugin settings, or run `switch-dc`. Details: [`claude-code.md`](skills/catalyst-basics/references/setup/claude-code.md).
+The plugin starts on IN. Change the data center in plugin settings, or run `/catalyst-by-zoho:switch-dc`. Details: [`claude-code.md`](skills/catalyst-basics/references/setup/claude-code.md).
 
 ### Cursor
 
 ```bash
-git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
-mkdir -p ~/.cursor/plugins/local
-rm -rf ~/.cursor/plugins/local/catalyst-by-zoho
-cp -R agent-skills ~/.cursor/plugins/local/catalyst-by-zoho
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git ~/.cursor/plugins/local/catalyst-by-zoho
+```
+
+To update, use the new release tag in the existing checkout.
+
+```bash
+git -C ~/.cursor/plugins/local/catalyst-by-zoho fetch --tags
+git -C ~/.cursor/plugins/local/catalyst-by-zoho checkout v2.2.0
 ```
 
 Restart Cursor. The plugin starts on IN. For another data center, add a differently named server and turn `zcatalyst` off. Details: [`cursor.md`](skills/catalyst-basics/references/setup/cursor.md).
@@ -77,7 +81,7 @@ Restart Cursor. The plugin starts on IN. For another data center, add a differen
 ### Codex
 
 ```bash
-codex plugin marketplace add catalystbyzoho/agent-skills --ref v1.0.0
+codex plugin marketplace add catalystbyzoho/agent-skills --ref v2.2.0
 codex plugin add catalyst-by-zoho@catalyst-by-zoho
 ```
 
@@ -95,7 +99,7 @@ The plugin starts on IN. For another data center, disable `zcatalyst` and add a 
 ### Antigravity
 
 ```bash
-git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
 cd agent-skills
 agy plugin install .
 ```

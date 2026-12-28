@@ -199,9 +199,9 @@ After `catalyst init`, a `.catalystrc` file is written to the project root. Read
 ```
 
 **How to read the active project ID and org ID:**
-1. Read `actives.project` first, then `defaults.project`, then the first `projects[]` entry → that is the active project's `idx`
-2. Find the entry in `projects` where `idx` matches → get its `id` → this is the **project ID** to use with `-p`
-3. From the same entry, select the environment. When `actives.project` named a project that is present, use `actives.env`, then `defaults.env`, then the first `env[]` entry. When the active project is not found, take the environment from `defaults.env`, then the first `env[]` entry, as the CLI does. Read that entry's `id` → this is the **org ID** to use with `--org`
+1. Match `actives.project` to a project `idx`, then try `defaults.project`. If neither matches, no project is selected. Stop and confirm the project with the user.
+2. Use the matching project's `id` for `-p`.
+3. Match `actives.env` for the active project or `defaults.env` for the default project to an `env[].idx` in that project. Use its `id` for `--org`. If no environment matches, stop and confirm it with the user.
 4. On CLI 2.x, also read `catalyst status --json`. When `data.project` is present, treat its `id`, `name`, and `environment` as the CLI's active project.
 
 ---

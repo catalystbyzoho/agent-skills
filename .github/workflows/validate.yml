@@ -2,10 +2,10 @@ name: Validate
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
   workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -19,15 +19,12 @@ jobs:
         with:
           node-version: 20
 
-      - name: Fetch the comparison branch
+      - name: Select the comparison base
         run: |
-          git fetch --tags origin
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch origin "${{ github.base_ref }}"
             echo "VERSION_BASE=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
           else
-            git fetch origin main
-            echo "VERSION_BASE=origin/main" >> "$GITHUB_ENV"
+            echo "VERSION_BASE=${{ github.event.before }}" >> "$GITHUB_ENV"
           fi
 
       - name: Skill and plugin versions
@@ -66,6 +63,9 @@ jobs:
       - name: Copilot hook script parses
         run: node --check platforms/copilot/hooks/catalyst-context.js
 
+      - name: Antigravity command guard
+        run: node tools/check-antigravity-guard.js
+
       - name: Session hooks against a fixture workspace
         run: node tools/check-session-hooks.js
 
@@ -88,6 +88,9 @@ jobs:
           node --check platforms/cursor/hooks/catalyst-context.js
           node --check platforms/claude/hooks/catalyst-context.js
           node --check platforms/copilot/hooks/catalyst-context.js
+
+      - name: Antigravity command guard
+        run: node tools/check-antigravity-guard.js
 
       - name: Session hooks against a fixture workspace
         run: node tools/check-session-hooks.js

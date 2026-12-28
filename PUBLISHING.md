@@ -1,12 +1,12 @@
 # Publishing the plugin
 
+Do not submit to any marketplace until Catalyst CLI 2.0.0 is released.
+
 This repository ships one plugin to five ecosystems. Each has its own directory, its own
 review, and its own account requirement. This page records the route for each, what is
 already done, and what is left for a maintainer to do by hand.
 
-Every route installs from a public Git repository, so the first step in all five is the same:
-merge the release branch to `main` in `catalystbyzoho/agent-skills` so `.github/workflows/release.yml`
-tags the version in `manifest.source.json`. Submit the tag, not a branch.
+Use the release tag created by `.github/workflows/release.yml` on `main` for marketplace submissions.
 
 ## Before any submission
 
@@ -16,10 +16,10 @@ node tools/sync-manifests.js --check
 node tools/gen-skills-manifest.js --check
 scripts/check-versions.sh origin/main
 claude plugin validate . --profile directory --strict
-agy plugin validate --strict .
+agy plugin validate .
 ```
 
-`agy plugin validate --strict` reports one warning that is expected and safe to leave:
+`agy plugin validate .` reports one expected warning. Strict mode fails on it:
 `AGENTS.md: never loaded`. The root `AGENTS.md` is this repository's contributor guide, not a
 plugin rule; the plugin's rule is `rules/AGENTS.md`, which does load. Warnings do not block the
 Antigravity loader — only errors do.
@@ -45,11 +45,11 @@ the organization that should hold it long term.
 Anthropic also runs a safety scan and a policy review that the local validator does not, and
 re-checks the bundle on every new version.
 
-## Cursor — curated marketplace and cursor.directory
+## Cursor: Grok Build Marketplace and cursor.directory
 
 Two separate queues, and a plugin may be in both.
 
-The curated marketplace is the right one here, because this is a company shipping a plugin for
+Grok Build Marketplace is the right one here, because this is a company shipping a plugin for
 its own product. Sign in to a Cursor account, open `cursor.com/marketplace/publish` and submit
 the repository link. Review is manual and slow — community reports put it at weeks — with no
 confirmation mail and no status page. After a later change, request a re-index rather than
@@ -81,9 +81,11 @@ explicit step after approval.
 Note the two-speed update model: once published, changes to the MCP server are picked up
 automatically, but changes to plugin metadata or skills need a new ZIP.
 
-Requirements met in the repo: `.codex-plugin/plugin.json` pointing at eight literal `zcatalyst-<dc>`
-MCP servers (`zcatalyst-in` enabled, the other seven disabled), `privacyPolicyURL`, a logo and a
-composer icon.
+The repository plugin has eight regional servers. OpenAI allows only one connected MCP
+server per plugin. Decide how to serve other regions before building a submission ZIP.
+Omit lifecycle hooks and headers, including `X-ZMCP-Client`. Set
+`extensions["com.openai"].auth` for each server. Include `interface.supportURL` and keep
+`interface.shortDescription` at 30 characters or fewer. The MCP team must complete domain verification.
 
 Requirements a maintainer must supply: an OpenAI organization with completed individual or
 business verification, the Apps Management Write permission (organization owners have it), and
@@ -95,17 +97,10 @@ Without review, the repo marketplace at `.agents/plugins/marketplace.json` alrea
 
 ## GitHub Copilot — awesome-copilot
 
-`github/awesome-copilot` is a default marketplace in both Copilot CLI and VS Code, so a listing
-there needs no setup on the user's side. External plugins — ones hosted outside that repo, as
-this one is — are submitted through its external plugin issue form, not by a pull request that
-edits `plugins/external.json`. The form asks for `owner/repo`, a release tag, the full 40-character
-commit SHA, version, license, author and keywords. Automated intake and quality gates run before
-a maintainer approves.
-
-One caveat worth checking before spending time on it: awesome-copilot's stated policy restricts
-external plugins to repositories from Microsoft and GitHub organizations and selected partners.
-If Zoho does not qualify, the alternative is to contribute the skills into that repository
-directly, or to stay on this repo's own marketplace.
+`github/awesome-copilot` already lists version 0.0.1 from `copilot-plugin`. Open a pull request
+to update that entry in `plugins/external.json`. Its checks require root `plugin.json` and
+`mcp.json` files and commands and hooks under `com.github.copilot/`. This repository lacks
+that layout. Check what the other clients load before adding a root manifest.
 
 The repo's own marketplace already works and needs no approval. Verified locally against the
 GitHub repository:

@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "GitHub Copilot marketplace for Catalyst by Zoho — full-stack serverless cloud platform.",
-    "version": "1.0.0"
+    "version": "2.2.0"
   },
   "plugins": [
     {
       "name": "catalyst-by-zoho",
       "description": "Official GitHub Copilot plugin for Catalyst by Zoho — a full-stack serverless cloud platform.",
-      "version": "1.0.0",
+      "version": "2.2.0",
       "source": "./"
     }
   ]

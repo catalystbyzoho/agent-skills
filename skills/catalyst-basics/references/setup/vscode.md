@@ -1,6 +1,13 @@
 # Using Catalyst Skills with VS Code + GitHub Copilot Chat
 
-> Shared steps — Installation, MCP authorization, and the pre-flight checklist — are in `setup-common.md`. This file covers VS Code-specific verification and troubleshooting.
+## Installation
+
+```bash
+copilot plugin marketplace add catalystbyzoho/agent-skills
+copilot plugin install catalyst-by-zoho@catalyst-by-zoho
+```
+
+Alternatively, add `catalystbyzoho/agent-skills` in the VS Code plugin marketplace and install `catalyst-by-zoho`. See [setup-common.md](setup-common.md) for the project checklist.
 
 ## Skill Activation
 

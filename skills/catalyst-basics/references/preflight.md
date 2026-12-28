@@ -61,15 +61,7 @@ scaffold code or run CLI commands. Guide the user through MCP setup (see
 
 ### If `.catalystrc` is present (CLI-initialized workspace)
 
-`.catalystrc` is CLI-generated and holds the authoritative local context. Read the **active**
-entries, selecting in the same order as the session hooks: `actives.project` (1-based `idx`, the
-selection the CLI is currently using), then `defaults.project`, and only then the first entry.
-When that active project is present, select the environment with `actives.env`, then `defaults.env`,
-then the first `env[]` entry. When the active project is not found, take the environment from
-`defaults.env`, then the first `env[]` entry, as the CLI does.
-When the selection fell back to a default or the first entry and the file holds more than one project or
-environment, confirm the
-choice with the user before verifying or operating:
+`.catalystrc` is CLI-generated and holds the authoritative local context. Match `actives.project` to a project `idx`, then try `defaults.project`. If neither matches, no project is selected. Stop and confirm the project with the user. Use the matching project's `id` for `-p`. Match `actives.env` for the active project or `defaults.env` for the default project to an `env[].idx` in that project. Use its `id` for `--org`. If no environment matches, stop and confirm it with the user. Confirm a default selection before operating if there are multiple projects or environments.
 
 | Value | Path in `.catalystrc` |
 |-------|-----------------------|

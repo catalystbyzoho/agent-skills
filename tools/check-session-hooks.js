@@ -35,7 +35,7 @@ const hooks = [
     name: 'claude',
     script: path.join(repoRoot, 'platforms/claude/hooks/catalyst-context.js'),
     env: { CLAUDE_PROJECT_DIR: fixture, CLAUDE_PLUGIN_ROOT: repoRoot },
-    stdin: '',
+    stdin: () => '',
     assert(doc) {
       if (!doc.systemMessage || !doc.hookSpecificOutput || !doc.hookSpecificOutput.additionalContext) {
         throw new Error('claude output missing systemMessage or additionalContext');
@@ -47,7 +47,7 @@ const hooks = [
     name: 'cursor',
     script: path.join(repoRoot, 'platforms/cursor/hooks/catalyst-context.js'),
     env: { CURSOR_PLUGIN_ROOT: repoRoot },
-    stdin: JSON.stringify({ workspace_roots: [fixture] }),
+    stdin: dir => JSON.stringify({ workspace_roots: [dir] }),
     assert(doc) {
       if (!doc.additional_context) throw new Error('cursor output missing additional_context');
       return doc.additional_context;
@@ -57,7 +57,7 @@ const hooks = [
     name: 'codex',
     script: path.join(repoRoot, 'platforms/codex/hooks/catalyst-context.js'),
     env: { PLUGIN_ROOT: repoRoot },
-    stdin: JSON.stringify({ cwd: fixture }),
+    stdin: dir => JSON.stringify({ cwd: dir }),
     assert(doc) {
       if (!doc.systemMessage || !doc.hookSpecificOutput || !doc.hookSpecificOutput.additionalContext) {
         throw new Error('codex output missing systemMessage or additionalContext');
@@ -69,7 +69,7 @@ const hooks = [
     name: 'copilot',
     script: path.join(repoRoot, 'platforms/copilot/hooks/catalyst-context.js'),
     env: { PLUGIN_ROOT: repoRoot },
-    stdin: JSON.stringify({ cwd: fixture }),
+    stdin: dir => JSON.stringify({ cwd: dir }),
     assert(doc) {
       if (!doc.additionalContext || !doc.hookSpecificOutput || !doc.hookSpecificOutput.additionalContext) {
         throw new Error('copilot output missing additionalContext');
@@ -81,7 +81,7 @@ const hooks = [
     name: 'antigravity',
     script: path.join(repoRoot, 'platforms/antigravity/hooks/session-start.cjs'),
     env: {},
-    stdin: JSON.stringify({ workspacePaths: [fixture] }),
+    stdin: dir => JSON.stringify({ workspacePaths: [dir] }),
     assert(doc) {
       if (!Array.isArray(doc.injectSteps) || doc.injectSteps.length < 2) {
         throw new Error('antigravity output missing injectSteps');
@@ -91,11 +91,11 @@ const hooks = [
   },
 ];
 
-function runHook(hook, cwd, stdin, env) {
+function runHook(hook, cwd, env) {
   const result = spawnSync(process.execPath, [hook.script], {
     cwd,
     env: { ...process.env, ...hook.env, ...env },
-    input: stdin,
+    input: hook.stdin(cwd),
     encoding: 'utf8',
     timeout: 20000,
     windowsHide: true,
@@ -110,10 +110,22 @@ function runHook(hook, cwd, stdin, env) {
 let failed = false;
 try {
   for (const hook of hooks) {
+    const file = hook.name === 'antigravity' ? 'hooks.json' : `platforms/${hook.name}/hooks/hooks.json`;
+    const config = JSON.parse(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
+    const events = config.hooks || config['catalyst-session-start'];
+    const start = (events.SessionStart || events.sessionStart)[0];
+    const script = path.relative(repoRoot, hook.script).split(path.sep).join('/');
+    const root = { claude: '${CLAUDE_PLUGIN_ROOT}', codex: '${PLUGIN_ROOT}', cursor: '${CURSOR_PLUGIN_ROOT}' };
+    const command = start.hooks ? start.hooks[0].command : start.command;
+    const matches = hook.name === 'copilot'
+      ? start.bash?.endsWith(`node "$root/${script}"`) &&
+        start.powershell?.endsWith(`node (Join-Path $root '${script}')`)
+      : command === (hook.name === 'antigravity' ? `node ./${script}` : `node "${root[hook.name]}/${script}"`);
+    if (!matches) throw new Error(`${file} must run ${script}`);
+
     const silent = runHook(
       hook,
       os.tmpdir(),
-      hook.stdin ? hook.stdin.replace(fixture, os.tmpdir()) : '',
       {
         CLAUDE_PROJECT_DIR: os.tmpdir(),
         CURSOR_PROJECT_DIR: os.tmpdir(),
@@ -125,7 +137,7 @@ try {
       throw new Error(`${hook.name} printed output outside a Catalyst workspace`);
     }
 
-    const raw = runHook(hook, fixture, hook.stdin);
+    const raw = runHook(hook, fixture);
     if (!raw.trim()) throw new Error(`${hook.name} printed nothing in a Catalyst workspace`);
     const doc = JSON.parse(raw);
     const context = hook.assert(doc);
@@ -135,16 +147,12 @@ try {
     console.log(`ok ${hook.name}`);
   }
 
-  const claudeHooks = JSON.parse(fs.readFileSync(path.join(repoRoot, 'platforms/claude/hooks/hooks.json'), 'utf8'));
-  const claudeCommand = claudeHooks.hooks.SessionStart[0].hooks[0].command;
-  if (/2>\/dev\/null|\|\| true/.test(claudeCommand)) {
-    throw new Error('Claude hook command still uses POSIX redirection');
+  rc.actives.project = rc.defaults.project = 999;
+  fs.writeFileSync(path.join(fixture, '.catalystrc'), JSON.stringify(rc));
+  const context = hooks[0].assert(JSON.parse(runHook(hooks[0], fixture)));
+  if (!context.includes('No project is selected') || /proj-1|org-1/.test(context)) {
+    throw new Error('An invalid selection must not use the first project');
   }
-  const copilotHooks = JSON.parse(fs.readFileSync(path.join(repoRoot, 'platforms/copilot/hooks/hooks.json'), 'utf8'));
-  if (!copilotHooks.hooks.sessionStart[0].powershell) {
-    throw new Error('Copilot hooks.json is missing the PowerShell command');
-  }
-  console.log('ok hook commands');
 } catch (err) {
   failed = true;
   console.error(err && err.message ? err.message : err);

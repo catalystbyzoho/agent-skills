@@ -1,6 +1,13 @@
 # Using Catalyst Skills with Codex
 
-> Shared installation and project pre-flight steps are in `setup-common.md`. Codex does not require the user to paste an MCP URL: the plugin bundles every supported regional endpoint.
+## Installation
+
+```bash
+codex plugin marketplace add catalystbyzoho/agent-skills --ref v2.2.0
+codex plugin add catalyst-by-zoho@catalyst-by-zoho
+```
+
+See [setup-common.md](setup-common.md) for the project checklist.
 
 ## Skill Activation
 

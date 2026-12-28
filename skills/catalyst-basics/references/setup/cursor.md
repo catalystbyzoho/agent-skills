@@ -2,24 +2,28 @@
 
 ## Installation
 
-Install the Catalyst by Zoho plugin from this repository. Cursor reads `.cursor-plugin/plugin.json`, which points MCP at `platforms/cursor/.mcp.json`. A clone alone does not load the plugin. Copy the checkout into Cursor's local plugin folder:
-
 ```bash
-git clone https://github.com/catalystbyzoho/agent-skills.git
-mkdir -p ~/.cursor/plugins/local
-rm -rf ~/.cursor/plugins/local/catalyst-by-zoho
-cp -R agent-skills ~/.cursor/plugins/local/catalyst-by-zoho
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git ~/.cursor/plugins/local/catalyst-by-zoho
 ```
 
-On Windows PowerShell:
+To update, use the new release tag in the existing checkout.
+
+```bash
+git -C ~/.cursor/plugins/local/catalyst-by-zoho fetch --tags
+git -C ~/.cursor/plugins/local/catalyst-by-zoho checkout v2.2.0
+```
+
+In PowerShell, run this command to install the plugin.
 
 ```powershell
-git clone https://github.com/catalystbyzoho/agent-skills.git
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\plugins\local" | Out-Null
-if (Test-Path "$env:USERPROFILE\.cursor\plugins\local\catalyst-by-zoho") {
-  Remove-Item -Recurse -Force "$env:USERPROFILE\.cursor\plugins\local\catalyst-by-zoho"
-}
-Copy-Item -Recurse agent-skills "$env:USERPROFILE\.cursor\plugins\local\catalyst-by-zoho"
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git "$HOME/.cursor/plugins/local/catalyst-by-zoho"
+```
+
+To update in PowerShell, use the new release tag.
+
+```powershell
+git -C "$HOME/.cursor/plugins/local/catalyst-by-zoho" fetch --tags
+git -C "$HOME/.cursor/plugins/local/catalyst-by-zoho" checkout v2.2.0
 ```
 
 The destination must be a real directory named `catalyst-by-zoho`. Restart Cursor, or run **Developer: Reload Window**. On Teams or Enterprise, a local plugin import must be allowed. Install the marketplace listing when it is available.

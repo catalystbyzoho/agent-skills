@@ -71,20 +71,7 @@ const publishedPluginVersion = () => {
   });
   return versions[versions.length - 1] || '';
 };
-// Until the first plugin tag exists, keep 1.0.0.
-const published = publishedPluginVersion();
-if (!published) {
-  if (src.version !== '1.0.0') {
-    console.log(`plugin version ${src.version} -> 1.0.0`);
-    src.version = '1.0.0';
-    fs.writeFileSync(file, JSON.stringify(src, null, 2) + '\n');
-  } else {
-    console.log('plugin version 1.0.0');
-  }
-  execFileSync('node', [path.join(__dirname, 'sync-manifests.js')], { cwd: root, stdio: 'inherit' });
-  process.exit(0);
-}
-const baseVersion = published;
+const baseVersion = publishedPluginVersion() || baseSrc();
 let [maj, min, pat] = parts(baseVersion);
 if (chosen === 'major') { maj++; min = 0; pat = 0; }
 else if (chosen === 'minor') { min++; pat = 0; }

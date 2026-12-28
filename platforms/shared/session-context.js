@@ -337,7 +337,7 @@ function createProbe(options) {
       if (loggedOut) {
         issues.push({
           level: 'blocker',
-          user: 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> ' + (cliVer && cliVer[0] >= 2 ? '--non-interactive' : '-ni') + '`) before init/deploy/pull.',
+          user: 'Catalyst CLI is not logged in. Run `catalyst login` (or `catalyst login --dc <dc> ' + (cliVer && cliVer[0] >= 2 ? '--non-interactive`, approve the URL, then run `catalyst login --complete' : '-ni') + '`) before init/deploy/pull.',
           [issueKey]: 'The Catalyst CLI is not authenticated (' + (cliVer && cliVer[0] >= 2 ? '`catalyst status --json` reports signed out' : '`catalyst whoami` reports no active session') + '). CLI cloud operations (init, deploy, ' + (cliVer && cliVer[0] >= 2 ? 'functions add' : 'functions:add') + ', pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
         });
       }
@@ -446,36 +446,19 @@ function findRcPath(searchDirs) {
 
 function selectWorkspace(rc) {
   const projects = (Array.isArray(rc.projects) ? rc.projects : []).filter((p) => p && typeof p === 'object');
-  if (projects.length === 0) return null;
+  const active = projects.find(p => p.idx != null && p.idx === rc.actives?.project);
+  const project = active || projects.find(p => p.idx != null && p.idx === rc.defaults?.project);
+  if (!project?.id) return null;
 
-  const selectionNotes = [];
-  const activeProject = projects.find((p) => p.idx === (rc.actives && rc.actives.project));
-  let project = activeProject;
-  if (!project) {
-    project = projects.find((p) => p.idx === (rc.defaults && rc.defaults.project));
-    selectionNotes.push(project ? 'no valid active project in .catalystrc, the default project was used' : 'no valid active or default project in .catalystrc, the first listed project was used');
-    project = project || projects[0];
-  }
-
-  const envs = (Array.isArray(project.env) ? project.env : []).filter((e) => e && typeof e === 'object');
-  let env = activeProject ? envs.find((e) => e.idx === (rc.actives && rc.actives.env)) : null;
-  if (!env) {
-    env = envs.find((e) => e.idx === (rc.defaults && rc.defaults.env));
-    selectionNotes.push(env ? 'no valid active environment in .catalystrc, the default environment was used' : 'no valid active or default environment in .catalystrc, the first listed environment was used');
-    env = env || envs[0] || {};
-  }
-
-  const rcProjectId = project.id || '';
-  const orgId = env.id || '';
-  if (!rcProjectId && !orgId) return null;
-
+  const envIdx = active ? rc.actives.env : rc.defaults.env;
+  const env = Array.isArray(project.env) && project.env.find(e => e?.idx != null && e.idx === envIdx);
   return {
-    selectionNote: selectionNotes.join('; '),
-    rcProjectId,
+    selectionNote: !env ? 'no environment is selected' : active ? '' : 'the default project was used',
+    rcProjectId: project.id,
     rcProjectName: project.name || '',
-    orgId,
-    rcEnvName: env.name || '',
-    envType: env.type || '',
+    orgId: env?.id || '',
+    rcEnvName: env?.name || '',
+    envType: env?.type || '',
     domain: (project.domain && project.domain.name) || '',
     timezone: project.timezone || '',
   };
@@ -491,7 +474,10 @@ function collectSession(options) {
   if (!rc) return null;
 
   const selected = selectWorkspace(rc);
-  if (!selected) return null;
+  if (!selected) {
+    const banner = 'Catalyst workspace detected. No project is selected. Confirm the project and environment before any operation.';
+    return { banner, lines: [banner], issues: [], blockers: [], warns: [], statusNotes: [] };
+  }
 
   const projectRoot = path.dirname(rcPath);
   const probe = createProbe(options);
@@ -521,12 +507,10 @@ function collectSession(options) {
   const isProduction = /prod|live/i.test(`${selected.envType} ${envName}`);
 
   const lines = [
-    statusProject
-      ? 'Catalyst workspace detected — project and environment come from catalyst status --json; org ID comes from .catalystrc:'
-      : 'Catalyst workspace detected (.catalystrc) — the active org/project are read from it:',
+    'Catalyst workspace detected (.catalystrc).',
     `- Org ID: ${selected.orgId || '(unknown)'}`,
     `- Project: ${projectName || '(unnamed)'} (project_id=${projectId || 'unknown'})`,
-    `- Environment: ${envName || 'Development'}${isProduction ? ' (PRODUCTION)' : ''}`,
+    `- Environment: ${envName || 'unknown'}${isProduction ? ' (PRODUCTION)' : ''}`,
     selected.domain ? `- Domain: ${selected.domain}` : null,
     selected.timezone ? `- Timezone: ${selected.timezone}` : null,
     'Do NOT re-derive these with List_All_Organizations / List_All_Projects. Before MCP resource operations, follow the canonical pre-flight (skills/catalyst-basics/references/preflight.md): confirm the MCP account and CLI agree via CatalystbyZoho_Get_Project_By_Id on this project, then operate. Never assume an org/project that is not in .catalystrc — if .catalystrc is absent, resolve and confirm the project with the user first (see the pre-flight Golden Rule).',
@@ -539,7 +523,7 @@ function collectSession(options) {
 
   let mcp = { found: false };
   try {
-    mcp = options.findCatalystMcp(projectRoot);
+    if (options.findCatalystMcp) mcp = options.findCatalystMcp(projectRoot);
   } catch (e) {
     mcp = { found: false };
   }
@@ -565,7 +549,7 @@ function collectSession(options) {
 
   const banner = isProduction
     ? `⚠️  Catalyst: active environment is PRODUCTION (${envName || 'unknown'}${selected.domain ? `, ${selected.domain}` : ''}). MCP operations run on live resources — writes and deletes take effect immediately and may be irreversible. Confirm each change before it runs.`
-    : `⚠️  Catalyst workspace active — environment: ${envName || 'Development'}${selected.domain ? ` (${selected.domain})` : ''}. MCP operations run on live cloud resources; deletions are permanent and may incur billing.`;
+    : `⚠️  Catalyst workspace active. Environment: ${envName || 'unknown'}${selected.domain ? ` (${selected.domain})` : ''}. MCP operations run on live cloud resources; deletions are permanent and may incur billing.`;
 
   return {
     lines,

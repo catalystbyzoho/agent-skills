@@ -1,221 +1,122 @@
 #!/usr/bin/env node
-// PreToolUse guard: asks for confirmation before Catalyst CLI commands that
-// deploy, delete, import, roll back, or change remote configuration.
-// Reads toolCall.args.CommandLine from stdin. Unreadable input asks.
+// Only allow known reads. CLI 2.x command and preview flags come from docs/cli/v2.
+import { readFileSync } from 'node:fs';
 
-const ASK = {
-  decision: 'ask',
-  reason:
-    'This Catalyst command deploys, deletes, imports, or changes remote resources. Confirm the project, data center and environment first.',
-};
-const ALLOW = { decision: 'allow' };
+const cli = /^(?:z?catalyst|zcatalyst-cli)(?:@[^/\\\s]+)?$/i;
+const basename = word => word.replace(/^.*[\\/]/, '').replace(/\.(cmd|exe|bat|ps1|[cm]?js)$/i, '');
+const mentionsCli = text => /\b(?:z?catalyst|zcatalyst-cli)\b/i.test(text);
 
-const VALUE_FLAGS = new Set([
-  '-p',
-  '--project',
-  '--token',
-  '--api-key',
-  '--dc',
-  '--org',
-  '--memory',
-  '--table',
-  '--config',
-  '--name',
-  '--only',
-  '--except',
+// A flag used as an option value is not a request for help or a preview.
+const valueFlags = new Set([
+  '-p', '--project', '--org', '--dc', '--token', '--api-key', '--only', '--except', '--memory',
+  '--name', '--branch', '--build-path', '--command', '--commit', '--platform', '--port',
+  '--source', '--stack', '--tag', '-m',
 ]);
 
-const RISKY = [
-  ['deploy'],
-  ['functions', 'delete'],
-  ['functions', 'deploy'],
-  ['functions', 'config'],
-  ['functions:delete'],
-  ['functions:deploy'],
-  ['functions:config'],
-  ['appsail', 'deploy'],
-  ['appsail', 'unlink'],
-  ['appsail:deploy'],
-  ['slate', 'deploy'],
-  ['slate', 'delete'],
-  ['slate', 'rollback'],
-  ['slate', 'unlink'],
-  ['slate', 'env', 'set'],
-  ['slate', 'env', 'unset'],
-  ['slate:deploy'],
-  ['slate:delete'],
-  ['datastore', 'import'],
-  ['ds:import'],
-  ['project', 'import'],
-  ['project:import'],
-  ['project', 'reset'],
-  ['project:reset'],
-  ['iac:import'],
-  ['config', 'delete'],
-  ['config:delete'],
-  ['api-gateway', 'deploy'],
-  ['api-gateway', 'disable'],
-  ['apig:disable'],
-  ['client:delete'],
-];
+function readOnly(args) {
+  const words = [];
+  let preview = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--') break;
+    if (valueFlags.has(arg)) {
+      i++;
+      continue;
+    }
+    if (['--help', '-h', '--version', '-v'].includes(arg)) return true;
+    if (arg === '--dry-run') preview = true;
+    if (!arg.startsWith('-')) words.push(arg);
+  }
+  const [first, second, third] = words;
+  if (preview && (first === 'deploy' || first === 'self-update' || first === 'agents' ||
+      (['functions', 'appsail', 'api-gateway', 'slate'].includes(first) && second === 'deploy'))) return true;
 
-function write(out) {
-  process.stdout.write(JSON.stringify(out));
+  // CLI 1.x uses a colon between command and subcommand.
+  const name = first?.includes(':') ? first.replaceAll(':', ' ') : words.slice(0, 2).join(' ');
+  if (['help', 'whoami', 'status', 'commands', 'serve'].includes(first)) return true;
+  if (first === 'completion') return !second || ['bash', 'zsh', 'fish', 'powershell'].includes(second);
+  if (name === 'slate env') return third === 'list';
+  return [
+    'agents status', 'config get', 'config list', 'project list', 'project status', 'runtimes list',
+    'datastore status', 'api-gateway status', 'ds status', 'apig status', 'iac status', 'token list',
+    'functions serve', 'functions list', 'functions logs', 'appsail serve', 'appsail list',
+    'appsail logs', 'slate serve', 'slate list', 'slate logs', 'slate history', 'slate env list',
+  ].includes(name);
 }
 
-function tokenize(input) {
-  const tokens = [];
-  let cur = '';
-  let quote = null;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input[i];
-    if (quote) {
-      if (ch === quote) quote = null;
-      else if (ch === '\\' && quote === '"' && i + 1 < input.length) cur += input[++i];
-      else cur += ch;
-      continue;
+function needsConfirmation(words) {
+  while (words.length) {
+    const word = words.shift();
+    const bin = basename(word).toLowerCase();
+    if (/^[A-Za-z_]\w*=/.test(word)) continue;
+    if (cli.test(bin)) return !readOnly(words);
+    if (/[<>]/.test(word) && mentionsCli(word)) return true;
+    if (['sh', 'bash', 'zsh', 'cmd', 'powershell', 'pwsh', 'eval'].includes(bin)) {
+      if (bin !== 'eval' && /^[-/]/.test(words[0])) words.shift();
+      return risky(words.join(' '));
     }
-    if (ch === '"' || ch === "'") {
-      quote = ch;
-      continue;
-    }
-    if (/\s/.test(ch)) {
-      if (cur) {
-        tokens.push(cur);
-        cur = '';
+    if (['env', 'sudo', 'command', 'time', 'nohup', 'nice', 'noglob', 'exec',
+         'npx', 'bunx', 'pnpm', 'npm', 'yarn', 'dlx', 'if', 'then', 'else', 'do', '!'].includes(bin)) {
+      while (words[0]?.startsWith('-')) {
+        const flag = words.shift();
+        if (flag === '-c' || flag === '--call') return risky(words.join(' '));
+        if (flag.startsWith('--call=')) return risky(flag.slice(7));
+        const takesValue = /^(npx|bunx|pnpm|npm|yarn|dlx)$/.test(bin) ? ['--package', '-p', '-C', '--cwd'] : ['-u', '-C'];
+        if (takesValue.includes(flag)) words.shift();
       }
       continue;
     }
-    cur += ch;
+    // An ordinary argument or a quoted commit message is not an invocation.
+    if (/^(git|echo|printf|grep|rg|cat|cd|ls|type|which)$/.test(bin)) return false;
+    return words.some(arg => cli.test(basename(arg)) || /\bz?catalyst(?:-cli)?\s/.test(arg));
   }
-  if (cur) tokens.push(cur);
-  return tokens;
+  return false;
 }
 
-function splitCommands(input) {
-  const parts = [];
-  let cur = '';
-  let quote = null;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input[i];
+function risky(text) {
+  let words = [], word = '', quote = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    // Unquoted parentheses already delimit commands below.
+    if (quote !== "'" && (ch === '\x60' || (quote && text.startsWith('$(', i)))) {
+      const end = text.indexOf(ch === '\x60' ? ch : ')', i + 1);
+      if (end < 0) return mentionsCli(text);
+      const nested = text.slice(i + (ch === '\x60' ? 1 : 2), end);
+      if (nested.includes('(') && mentionsCli(text)) return true;
+      if (risky(nested)) return true;
+      i = end;
+      continue;
+    }
     if (quote) {
-      cur += ch;
-      if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
+      if (ch === quote) quote = '';
+      else if (quote === '"' && ch === '\\' && text[i + 1] === '"') word += text[++i];
+      else word += ch;
+    } else if (ch === '"' || ch === "'") {
       quote = ch;
-      cur += ch;
-      continue;
+    } else if (ch === '#' && !word) {
+      while (i + 1 < text.length && text[i + 1] !== '\n') i++;
+    } else if (/[\s;|&()]/.test(ch)) {
+      if (word) words.push(word);
+      word = '';
+      if (/[;\n|&()]/.test(ch)) {
+        if (needsConfirmation(words)) return true;
+        words = [];
+      }
+    } else {
+      word += ch;
     }
-    if (ch === '\n' || ch === ';' || ch === '|' || (ch === '&' && input[i + 1] === '&') || (ch === '|' && input[i + 1] === '|')) {
-      if (cur.trim()) parts.push(cur.trim());
-      cur = '';
-      if ((ch === '&' && input[i + 1] === '&') || (ch === '|' && input[i + 1] === '|')) i++;
-      continue;
-    }
-    cur += ch;
   }
-  if (cur.trim()) parts.push(cur.trim());
-  return parts;
+  if (word) words.push(word);
+  return (quote && mentionsCli(text)) || needsConfirmation(words);
 }
 
-function basename(token) {
-  return String(token || '')
-    .replace(/^.*[\\/]/, '')
-    .replace(/\.(cmd|exe|bat)$/i, '')
-    .toLowerCase();
+let ask = true;
+try {
+  const command = JSON.parse(readFileSync(0, 'utf8')).toolCall.args.CommandLine;
+  if (typeof command === 'string') ask = risky(command);
+} catch {
+  // Unreadable input requires confirmation.
 }
-
-function unwrap(tokens) {
-  let i = 0;
-  while (i < tokens.length) {
-    const token = tokens[i];
-    if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(token)) {
-      i++;
-      continue;
-    }
-    const name = basename(token);
-    if (name === 'sudo' || name === 'command' || name === 'env' || name === 'noglob' || name === 'nohup' || name === 'time' || name === 'nice' || name === 'npx' || name === 'bunx') {
-      i++;
-      continue;
-    }
-    if ((name === 'bash' || name === 'sh' || name === 'zsh') && tokens[i + 1] && /^-[^-]*c/.test(tokens[i + 1])) {
-      return { nested: tokens[i + 2] || '' };
-    }
-    break;
-  }
-  return { tokens: tokens.slice(i) };
-}
-
-function commandPath(tokens) {
-  const path = [];
-  for (let i = 1; i < tokens.length; i++) {
-    const token = tokens[i];
-    if (token === '--') break;
-    if (token.startsWith('-')) {
-      if (VALUE_FLAGS.has(token) && i + 1 < tokens.length && !tokens[i + 1].startsWith('-')) i++;
-      continue;
-    }
-    path.push(token.toLowerCase());
-    if (path.length >= 3) break;
-  }
-  return path;
-}
-
-function hasRemoteProduction(tokens) {
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i];
-    if (token === '--production' || token === '--remote=production') return true;
-    if (token === '--remote' && String(tokens[i + 1] || '').toLowerCase() === 'production') return true;
-  }
-  return false;
-}
-
-function isHelp(tokens, path) {
-  if (path[0] === 'help') return true;
-  return tokens.includes('--help') || tokens.includes('-h');
-}
-
-function pathIsRisky(path) {
-  return RISKY.some((want) => want.every((part, idx) => path[idx] === part));
-}
-
-function commandIsRisky(command) {
-  for (const part of splitCommands(command)) {
-    const tokens = tokenize(part);
-    const unwrapped = unwrap(tokens);
-    if (unwrapped.nested != null) {
-      if (commandIsRisky(unwrapped.nested)) return true;
-      continue;
-    }
-    const run = unwrapped.tokens;
-    if (!run.length) continue;
-    const bin = basename(run[0]);
-    if (bin !== 'catalyst' && bin !== 'zcatalyst') continue;
-    const path = commandPath(run);
-    if (isHelp(run, path)) continue;
-    if (hasRemoteProduction(run) || pathIsRisky(path)) return true;
-  }
-  return false;
-}
-
-let input = '';
-process.stdin.setEncoding('utf8');
-process.stdin.on('data', (chunk) => (input += chunk));
-process.stdin.on('end', () => {
-  let command = '';
-  try {
-    const payload = JSON.parse(input);
-    const value = payload && payload.toolCall && payload.toolCall.args && payload.toolCall.args.CommandLine;
-    if (typeof value !== 'string') {
-      write(ASK);
-      return;
-    }
-    command = value;
-  } catch {
-    write(ASK);
-    return;
-  }
-  write(commandIsRisky(command) ? ASK : ALLOW);
-});
+process.stdout.write(JSON.stringify(ask
+  ? { decision: 'ask', reason: 'Confirm the Catalyst command, project, data center and environment first.' }
+  : { decision: 'allow' }));
