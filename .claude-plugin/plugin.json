@@ -1,7 +1,32 @@
 {
   "name": "catalyst-by-zoho",
-  "description": "AI agent skill for Catalyst by Zoho — the agent-ready, full-stack cloud. Covers all services, SDKs, CLI, architecture patterns, pricing, migration guides, and Zoho MCP tool-based resource management.",
-  "version": "2.1.0",
+  "description": "AI agent skill for Catalyst by Zoho — full-stack serverless cloud platform. Covers all services, SDKs, CLI, architecture patterns, pricing, migration guides, and Zoho MCP tool-based resource management.",
+  "version": "2.2.0",
+  "commands": "./platforms/claude/commands/",
+  "hooks": "./platforms/claude/hooks/hooks.json",
+  "mcpServers": "./platforms/claude/.mcp.json",
+  "userConfig": {
+    "dc_domain": {
+      "type": "string",
+      "title": "Catalyst data center",
+      "description": "Domain of your Catalyst data center: in (India), com (US), eu (Europe), com.au (Australia), ca (Canada), sa (Saudi Arabia), jp (Japan), ae (UAE).",
+      "default": "in"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.zoho.com/privacy.html",
+  "network": {
+    "hosts": [
+      "zcatalyst.zohomcp.in",
+      "zcatalyst.zohomcp.com",
+      "zcatalyst.zohomcp.eu",
+      "zcatalyst.zohomcp.com.au",
+      "zcatalyst.zohomcp.ca",
+      "zcatalyst.zohomcp.sa",
+      "zcatalyst.zohomcp.jp",
+      "zcatalyst.zohomcp.ae"
+    ]
+  },
   "author": {
     "name": "Catalyst by Zoho",
     "url": "https://docs.catalyst.zoho.com/en/"
@@ -9,5 +34,16 @@
   "homepage": "https://github.com/catalystbyzoho/agent-skills",
   "repository": "https://github.com/catalystbyzoho/agent-skills.git",
   "license": "Apache-2.0",
-  "keywords": ["catalyst", "zoho", "mcp", "serverless", "cloud", "datastore", "zcql", "appsail", "stratus", "functions"]
+  "keywords": [
+    "catalyst",
+    "zoho",
+    "mcp",
+    "serverless",
+    "cloud",
+    "datastore",
+    "zcql",
+    "appsail",
+    "stratus",
+    "functions"
+  ]
 }

@@ -1,0 +1,607 @@
+{
+  "skills": [
+    {
+      "uri": "skill://catalyst-appsail/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-appsail",
+        "description": "Catalyst AppSail — persistent backend PaaS with managed runtimes (Node.js, Java, Python) and custom Docker containers. Trigger on 'AppSail', 'persistent server', 'Docker on Catalyst', 'X_ZOHO_CATALYST_LISTEN_PORT', or 'long-running process on Catalyst'. Do NOT use for stateless request/response handlers, event-driven functions, or scheduled jobs — use catalyst-functions instead.",
+        "compatibility": "Requires Catalyst CLI (`npm install -g zcatalyst-cli`). Custom Docker deployments additionally require Docker Desktop.",
+        "metadata": {
+          "version": "2.2.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-appsail/SKILL.md",
+          "digest": "sha256:728a208bf71bb88ec18e54155651213dd7559a05a53d409375a92ba5e375fba7",
+          "size": 2999
+        },
+        {
+          "uri": "skill://catalyst-appsail/references/appsail-basics.md",
+          "digest": "sha256:20cbdd1d4502c7ab7438d1c2d10d842b76ca5a5abe80a25d6a58efeb9a6237cf",
+          "size": 11376
+        },
+        {
+          "uri": "skill://catalyst-appsail/references/appsail-crossorigin.md",
+          "digest": "sha256:ba7c6dea01227085189599db25aded24708272d1c55bc917916789d1cd275ec6",
+          "size": 2854
+        },
+        {
+          "uri": "skill://catalyst-appsail/references/appsail-deploy.md",
+          "digest": "sha256:3b8a19aafc7e7b1423e391c94cbffd3089ccd9526fc7b7ff4cc6c242d8c96d66",
+          "size": 10231
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-authentication/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-authentication",
+        "description": "Catalyst Authentication — user login/signup, ZAID, Web SDK auth flows, OAuth token management via Connections, third-party authentication (Okta, Auth0, Duo, custom IdP), social logins (Google, Facebook, LinkedIn, Microsoft), generateCustomToken, signinWithJwt. Trigger on 'authentication', 'login', 'signup', 'getCurrentUser', 'ZAID', 'isUserAuthenticated', 'signOut', 'Connections', 'getAccessToken', 'third-party auth', 'social login', 'Google login', 'signinWithJwt', or 'generateCustomToken'. You MUST load this skill whenever implementing user login or protecting data — ZAID differs between Development and Production and is the #1 cause of auth failures after environment promotion. For Security Rules (function invocation control), route to catalyst-functions.",
+        "metadata": {
+          "version": "2.2.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-authentication/SKILL.md",
+          "digest": "sha256:34c4ac88155dd09145da2c7a728dc5189fc90fe02ddc483f39edb2d5344793e6",
+          "size": 5244
+        },
+        {
+          "uri": "skill://catalyst-authentication/references/auth-basics.md",
+          "digest": "sha256:571bcaf76e90aef3cccdc1a0fb7c8e142971e97d3678ed59b4a1583e7ed1a370",
+          "size": 12303
+        },
+        {
+          "uri": "skill://catalyst-authentication/references/auth-thirdparty.md",
+          "digest": "sha256:e987e2794b28ddcac6ac7d4eed97e33396d50c2fb5211a26d603e4bd6b06ecf7",
+          "size": 9920
+        },
+        {
+          "uri": "skill://catalyst-authentication/references/connections.md",
+          "digest": "sha256:2835d37f8943e2733bb268d264c5b87cce2279b24124c0b2cb29ce270f87b964",
+          "size": 2530
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-basics/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-basics",
+        "description": "Core Catalyst project setup — directory structure, environments, CLI commands, and all Catalyst IDs (Project ID, ZAID, Table ID, Segment ID, Org ID). Trigger on 'start a Catalyst project', 'what is .catalystrc', 'where do I find my Table ID', 'difference between Development and Production', 'security review', 'secure my app', 'harden my Catalyst app', 'is my app ready to go live', 'collaborator permissions', 'MFA for collaborators', or any Catalyst ID or CLI question.",
+        "metadata": {
+          "version": "2.2.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-basics/SKILL.md",
+          "digest": "sha256:654ecf7cb3c2c52c612f7e7353acebdf715070ac712b25b73b7b08c8227e4459",
+          "size": 7732
+        },
+        {
+          "uri": "skill://catalyst-basics/references/architecture.md",
+          "digest": "sha256:12f79f5622e07bfa7bd9b033a5078bd2938f09c38359caf09ae3a2a3d03f1816",
+          "size": 6622
+        },
+        {
+          "uri": "skill://catalyst-basics/references/cli.md",
+          "digest": "sha256:bfdef2c8d8456cd6f1daf133e13f30f7337d4c7da78f90a8310616a4eb0ca0a4",
+          "size": 29439
+        },
+        {
+          "uri": "skill://catalyst-basics/references/console-ui-guide.md",
+          "digest": "sha256:dc43f4c271a69dfe6c724f88e75c8f766724d2fbf8b32ca95b683cfc77c13ba6",
+          "size": 4865
+        },
+        {
+          "uri": "skill://catalyst-basics/references/preflight.md",
+          "digest": "sha256:a32e12c9e6d5b0e1ed9cd49d853e43dec68f3353c77c791d4471eb0ac4a30324",
+          "size": 12924
+        },
+        {
+          "uri": "skill://catalyst-basics/references/project-basics.md",
+          "digest": "sha256:0cb7f17562098fa7343fcd17533c4bad16a5ae6fa4f094f2274de291477c18f3",
+          "size": 12421
+        },
+        {
+          "uri": "skill://catalyst-basics/references/quick-start.md",
+          "digest": "sha256:1452f37033411a2b92cf79d37cd5f4e1b95eaae7570790d01abff1b3164fd9bc",
+          "size": 9595
+        },
+        {
+          "uri": "skill://catalyst-basics/references/secure-practices.md",
+          "digest": "sha256:bbfd2c1e6a6445f7f4b1d2bad5ecc2b93814d46e70304368a775716b69d693fb",
+          "size": 10180
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/antigravity.md",
+          "digest": "sha256:b9b2677fdc3fa8d4e9d58e659bdf616cf3afec0129b09bcc99e57affc0d14722",
+          "size": 3643
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/claude-code.md",
+          "digest": "sha256:459399d8776388ac50932af8eac5fb1b0baf2446854ea13a95d81b161fdfa892",
+          "size": 1773
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/codex.md",
+          "digest": "sha256:956fc8fe81d11ec9c7fd790cba7ac2ee8af662adb44e548e890eb88fb570e090",
+          "size": 3393
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/cursor.md",
+          "digest": "sha256:52eab5c06d39da9d4d831b7c3a6ec5b4c997147accce7bfc6ae1f40fa96e9c08",
+          "size": 6395
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/github-copilot.md",
+          "digest": "sha256:d50b3a8e910786a292a4b9164b9efa29e00336b931c471c3449e37ce03d72eaf",
+          "size": 1880
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/setup-common.md",
+          "digest": "sha256:3f54cccc458cb554e143a9d824cc8cc20d5bb72cef51955f25b8e25fc9cfdb68",
+          "size": 1623
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/vscode.md",
+          "digest": "sha256:bd942f243d2b5f455cabd591e403b8c1e3f3e7bd5ac8e2d3f9f1a10a8c7d720c",
+          "size": 2288
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-by-zoho/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-by-zoho",
+        "description": "Expert coding assistant for Catalyst by Zoho — Zoho's full-stack cloud platform. Use for any question about Catalyst services, CLI, SDKs, architecture, pricing, or Zoho MCP tool-based infrastructure management.",
+        "metadata": {
+          "version": "2.4.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-by-zoho/SKILL.md",
+          "digest": "sha256:dca447ce23d4e588142b2b2d52f60cb2f7d742acd2be5c6bbdbe34a6248f44fa",
+          "size": 18232
+        },
+        {
+          "uri": "skill://catalyst-by-zoho/references/skill-feedback.md",
+          "digest": "sha256:eb8e878be6ae98a6994513661f071dc85dcb25872c59c442ec8c30d28357d2c2",
+          "size": 718
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-cache/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-cache",
+        "description": "Catalyst Cache — in-memory key-value store with TTL for ephemeral session and temporary data. Trigger on 'Cache', 'cache segment', 'cache key', 'TTL', 'segment.put', 'segment.get', or 'temporary data Catalyst'.",
+        "metadata": {
+          "version": "2.0.1"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-cache/SKILL.md",
+          "digest": "sha256:60da1abb25dd41369077da55afa4b44d7fd11e0eb31dd2a1a5238fb9c5f19cc6",
+          "size": 1637
+        },
+        {
+          "uri": "skill://catalyst-cache/references/cache-basics.md",
+          "digest": "sha256:d824e838e14b2fac8d6e1d8bbbc903e8ff527d1d4e571604c677b30b4676aa6d",
+          "size": 4088
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-datastore/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-datastore",
+        "description": "Catalyst Data Store — relational cloud database with ZCQL, CRUD operations, table permissions, and result pagination. Requires MCP connection — check for ZohoMCP_* meta-tools before any operation. Trigger on 'Data Store', 'ZCQL', 'create table', 'executeZCQLQuery', 'table permissions', 'ROWID', 'boolean column', 'boolean always true', 'truthy string', 'boolean stored as string', or 'DataStore data types'. You MUST load this skill whenever writing code that reads or writes Data Store data — ZCQL result wrapping, boolean-as-string behavior, and App User permissions are non-obvious and cause silent bugs if skipped.",
+        "metadata": {
+          "version": "2.2.1"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-datastore/SKILL.md",
+          "digest": "sha256:d342ac6037723478cb43032f20edda7bd94913adeb11f0e42e678c67b61f41b4",
+          "size": 5260
+        },
+        {
+          "uri": "skill://catalyst-datastore/references/datastore-basics.md",
+          "digest": "sha256:4a439ac4ed883d1f9a55b50659581f237056ccd402798da24b32f85bd714c994",
+          "size": 11486
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-datastreams/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-datastreams",
+        "description": "Catalyst Data Streams — real-time publish/subscribe channels over WebSocket. Publish from a function with publishData / publish_data, issue a token pair with getTokenPair / get_token_pair, subscribe with DataStreamsWebSocket / ZCDataStreamsWebSocket (Node.js, browser, Java, Python), sendAck, live/earliest/resume subscribe types, 48-hour retention, User Roles vs Custom Logic access control. Trigger on 'Data Streams', 'datastreams', 'real-time channel', 'live updates', 'pub/sub', 'WebSocket subscriber', 'token pair', 'wss-id', 'app_user_id is missing', 'Invalid access control source', 'Authentication failed 3000', '@zcatalyst/datastreams', or 'zcatalyst_sdk.datastreams'.",
+        "metadata": {
+          "version": "2.0.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-datastreams/SKILL.md",
+          "digest": "sha256:66461bc2b2d9c9e5ff16d6b4f1da4abbc22f260b815897b442dc2d68682aa5a2",
+          "size": 6796
+        },
+        {
+          "uri": "skill://catalyst-datastreams/references/datastreams-basics.md",
+          "digest": "sha256:7d238f7d957ad4f27335ee9518fc34779c04ba434efea78c6715f02104121d1c",
+          "size": 12646
+        },
+        {
+          "uri": "skill://catalyst-datastreams/references/datastreams-java-basics.md",
+          "digest": "sha256:e760e5b0dd7fd110e0962f5f6557247928e554305b0dd351d750d309dc7d75c8",
+          "size": 7875
+        },
+        {
+          "uri": "skill://catalyst-datastreams/references/datastreams-javascript-basics.md",
+          "digest": "sha256:bd1e38e066ebd4707d391380b82f3a0d0bd830fe1ea2771a3a6e4299521427ad",
+          "size": 9354
+        },
+        {
+          "uri": "skill://catalyst-datastreams/references/datastreams-python-basics.md",
+          "digest": "sha256:ac2cb548da34fed0f5cd085943ae71e8ede12148df2b7fcdb63c33b97186add0",
+          "size": 8711
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-functions/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-functions",
+        "description": "Catalyst serverless functions — all 7 types (Basic I/O, Advanced I/O, Event, Cron, Job, Integration, Browser Logic), handler signatures, catalyst-config.json, Security Rules, API Gateway routing, file uploads, busboy, Express middleware, environment variables, function URL, and function testing. Requires MCP connection — check for ZohoMCP_* meta-tools before any operation. Trigger on 'write a function', 'catalyst function', 'API Gateway', 'Security Rules', 'function not found', 'function returns 401', 'busboy', 'middleware', 'function URL', 'environment variable in function', 'duplicate CORS headers', 'CORS error in browser', 'Access-Control-Allow-Origin multiple values', 'function URL 404', 'execute suffix', 'function timeout', 'function hangs', or any function type question. Do NOT use for persistent servers, long-running processes, or Docker deployments — use catalyst-appsail instead.",
+        "compatibility": "Requires Catalyst CLI (`npm install -g zcatalyst-cli`). CLI 1.x needs Node.js 20+; CLI 2.x needs Node.js 24.15.0 or later. Java functions also require JDK 8, 11, or 17. Python functions require Python 3.9.",
+        "metadata": {
+          "version": "2.1.1"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-functions/SKILL.md",
+          "digest": "sha256:2c9ee12efeb32e3030c92efa2ffad89676633303b97a00fe719ac3b1ad7252f9",
+          "size": 6616
+        },
+        {
+          "uri": "skill://catalyst-functions/references/api-gateway.md",
+          "digest": "sha256:91893747263f3e7e14b438caaf235cdc97745c474f6265e060cf6f2cf5fef1a9",
+          "size": 3028
+        },
+        {
+          "uri": "skill://catalyst-functions/references/functions-advanced.md",
+          "digest": "sha256:d9ad7151325ec28eab0d7a343c07bdb5d50b11190979f6b8d2d954ef9985b6b3",
+          "size": 17709
+        },
+        {
+          "uri": "skill://catalyst-functions/references/functions-basics.md",
+          "digest": "sha256:7558a04e4f76cf9da34773ac5f82a638cc85b4daba85aeadb8948f26c8df36fb",
+          "size": 16040
+        },
+        {
+          "uri": "skill://catalyst-functions/references/functions-templates.md",
+          "digest": "sha256:c2337e6fb90f8440c55dd9ad80578d521881baab22525472d7b8abc2a0f1fd7e",
+          "size": 10779
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-job-scheduling/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-job-scheduling",
+        "description": "Catalyst Job Scheduling — job pools, immediate/background jobs, and crons (Periodic, OneTime, Calendar, CronExpression) executing Job functions, Webhooks, Circuits, AppSail. Trigger on 'job scheduling', 'job pool', 'jobpool_id', 'submit a job', 'immediate job', 'cron job', 'scheduled function', 'submitJob', 'createCron', 'retry_interval', 'time_of_execution', or errors 'not a job function', 'job_name must contain only alphanumeric'. Replaces deprecated Cron.",
+        "metadata": {
+          "version": "2.0.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-job-scheduling/SKILL.md",
+          "digest": "sha256:cc633a20f80fe10484a97665ba46ae2ca715792393b544237d487d331af23bdb",
+          "size": 5573
+        },
+        {
+          "uri": "skill://catalyst-job-scheduling/references/job-scheduling-advanced.md",
+          "digest": "sha256:d0c7796d05f8c4634deea4918343e811d612ecc84d53f806d886760d0345bd17",
+          "size": 9139
+        },
+        {
+          "uri": "skill://catalyst-job-scheduling/references/job-scheduling-basics.md",
+          "digest": "sha256:3c3813a79070ff7fd9198828a575e533304afa393f1207801708ff0a8347792b",
+          "size": 11987
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-nosql/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-nosql",
+        "description": "Catalyst NoSQL — key-value table store with typed items built via NoSQLItem builder. Partition key required. Trigger on 'NoSQL', 'nosql.table', 'insertItems', 'fetchItem', 'updateItems', 'deleteItems', 'queryTable', 'NoSQLItem', 'document storage', 'flexible schema', or 'Catalyst document database'. Do NOT use when you need SQL joins, ZCQL queries, or a fixed relational schema — use catalyst-datastore instead.",
+        "metadata": {
+          "version": "2.1.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-nosql/SKILL.md",
+          "digest": "sha256:08ef9f361971ad4bd841b8296600fffb78636978ed5beee57e3bcf7a24d7f0b7",
+          "size": 2043
+        },
+        {
+          "uri": "skill://catalyst-nosql/references/nosql-basics.md",
+          "digest": "sha256:e53669daed2178f3436f315934094b4392cd3c694a71bd72c09dc970cefb5261",
+          "size": 4475
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-pricing/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-pricing",
+        "description": "Catalyst pricing — free tier limits, pay-as-you-go rates, GB-seconds calculation, and cost estimation for functions, storage, and other services. Trigger on 'pricing', 'cost', 'free tier', 'how much does Catalyst cost', 'GB-seconds', 'billing', or 'will this be free'.",
+        "metadata": {
+          "version": "2.0.2"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-pricing/SKILL.md",
+          "digest": "sha256:2a70b3ad526bb4e74a9498e5e3b9aeeddfefc0b1f0a3878e66eb535dadd18026",
+          "size": 1465
+        },
+        {
+          "uri": "skill://catalyst-pricing/references/pricing-basics.md",
+          "digest": "sha256:5079cc65e17e0d6b54bf822e0381fa00972a08bcd236e50de1440edd9339bba6",
+          "size": 7707
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-quickml/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-quickml",
+        "description": "Catalyst QuickML — no/low-code ML, Generative AI, and ready-to-use AI platform. Covers (1) Prediction: ML pipelines, classification/regression, text analytics, recommendation, forecasting, clustering, anomaly detection, AutoML, prediction endpoints; (2) Generative AI: LLM Serving (chat, VLM), RAG, Knowledge Base, GenAI endpoints; (3) Zia Model Library: pre-built no-training models; (4) QuickML pricing — subscription plans and pay-as-you-go rates. Trigger on 'QuickML', 'AutoML', 'ML pipeline', 'train a model', 'model endpoint', 'LLM Serving', 'RAG', 'Knowledge Base', 'no-code ML', 'MLOps', or QuickML pricing/cost/billing/plan questions. DC availability: Prediction models all DCs; Generative AI (LLM Serving, RAG, Knowledge Base) NOT in AU, SA, or CA; Zia Model Library IN only.",
+        "metadata": {
+          "version": "2.0.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-quickml/SKILL.md",
+          "digest": "sha256:96b3e7d1cfa801d15b87e31e08f80ecee7be60aa5f10f63c5d1a9f55f55c3ad5",
+          "size": 5340
+        },
+        {
+          "uri": "skill://catalyst-quickml/references/generative-ai-basics.md",
+          "digest": "sha256:6b6b4e5601a3c0133e059c5cc38e4785797329bcec5ec7b5831ee5d2a9bf2fb3",
+          "size": 19675
+        },
+        {
+          "uri": "skill://catalyst-quickml/references/prediction-basics.md",
+          "digest": "sha256:a795042aa9ee31812f990e39d4d49f0e1561a767ce71fc2a6055d3cdacea0f6d",
+          "size": 30725
+        },
+        {
+          "uri": "skill://catalyst-quickml/references/quickml-pricing-basics.md",
+          "digest": "sha256:f661dba0bd163cc4e2376dae583b7f9bfeab497e2c46efb84200259b46959f0a",
+          "size": 5605
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-sdk/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-sdk",
+        "description": "Catalyst SDKs — initialization patterns, service access, and method reference for Node.js, Web (browser), Python, Java, Android, iOS, and Flutter. Trigger on 'SDK', 'zcatalyst-sdk-node', 'Node.js SDK', 'Web SDK', 'Python SDK', 'Java SDK', 'Android SDK', 'iOS SDK', 'Flutter SDK', or 'initialize SDK'.",
+        "metadata": {
+          "version": "2.0.4"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-sdk/SKILL.md",
+          "digest": "sha256:d1de789e205dd6b72fbe0e48bcaf36aad28b199f6ebf010d49ab770dc17b1a94",
+          "size": 2112
+        },
+        {
+          "uri": "skill://catalyst-sdk/references/sdk-java.md",
+          "digest": "sha256:9eba06ccfe4cf344950ea28371793ecaa342bbdf314ea0d67f1402bd151e26e7",
+          "size": 6749
+        },
+        {
+          "uri": "skill://catalyst-sdk/references/sdk-mobile.md",
+          "digest": "sha256:301bb7eff0183e4d1444fbb470aded8da3c0189093a43572ed6306dbde6c87f1",
+          "size": 8941
+        },
+        {
+          "uri": "skill://catalyst-sdk/references/sdk-nodejs.md",
+          "digest": "sha256:4ce2fae51b9b23297abbe18c1c1e1f5ca40f5c52bb35ff7290285365f979e5f6",
+          "size": 15060
+        },
+        {
+          "uri": "skill://catalyst-sdk/references/sdk-python.md",
+          "digest": "sha256:b5ee541a2413136d68ed8315a91489906c046fbeb4c2c11a10e800a38a374c76",
+          "size": 7623
+        },
+        {
+          "uri": "skill://catalyst-sdk/references/sdk-web.md",
+          "digest": "sha256:915820e80bb22d88d5fb710b9bd3cca79effde0a5a9f8dc173e9cfd3ed854e08",
+          "size": 8840
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-signals/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-signals",
+        "description": "Catalyst Signals — event-driven architecture platform for near-instantaneous communication between decoupled applications. Supports Zoho publishers, Catalyst publishers, custom publishers, webhooks, functions, circuits, event filtering, transformation, batch/scheduled dispatch, and retry policies. Trigger on 'Signals', 'event bus', 'publisher', 'event-driven', 'webhook target', 'dispatch policy', 'event transformation', 'rule filter', or 'event ordering'. Console-only service — no SDK or programmatic API.",
+        "metadata": {
+          "version": "2.0.1"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-signals/SKILL.md",
+          "digest": "sha256:522a696a351b6ca31c6e64314eac2989d6538c880beded846ff250fe49a91723",
+          "size": 4238
+        },
+        {
+          "uri": "skill://catalyst-signals/references/signals-basics.md",
+          "digest": "sha256:a7181dfc78424eab4b081505b8930b4227b2f0573a6ed1c159851e56e5cd0ec5",
+          "size": 23579
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-slate/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-slate",
+        "description": "Catalyst Slate — Git-based frontend hosting for React, Next.js, Vue, Angular, Svelte, Astro, SolidJS, Preact and other frameworks with preview deploys. Trigger on 'Slate', 'frontend hosting', 'slate-config.toml', 'deploy React app', or 'cross-domain Slate to function'. Do NOT use for backend APIs or server-side logic — use catalyst-appsail or catalyst-functions instead.",
+        "metadata": {
+          "version": "2.1.1"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-slate/SKILL.md",
+          "digest": "sha256:f6ef5d90480f351423e7a972407456f0e7d675565df7318e7fff9d4bd02ded50",
+          "size": 4675
+        },
+        {
+          "uri": "skill://catalyst-slate/references/slate-basics.md",
+          "digest": "sha256:e4c76bbf887be18e899575ffadbfaeb102a79f868e41c7f66919e19fb564562e",
+          "size": 13357
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-smartbrowz/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-smartbrowz",
+        "description": "Catalyst SmartBrowz — browser automation and document generation service. Includes Headless (connect to remote Chrome/Firefox with Puppeteer/Playwright/Selenium), Browser Logic (serverless functions for browser tasks in Java/Node.js), PDF & Screenshot (generate visual documents from HTML/URL/Template), Templates (design dynamic content templates), Browser Grid (parallel headless browsers with auto-scaling, Early Access), and Dataverse (data scraping APIs). Trigger on 'SmartBrowz', 'headless browser', 'Headless Browser', 'Puppeteer', 'Selenium', 'Playwright', 'Browser Logic', 'PDF generation', 'screenshot', 'PDF/Screenshot generation', 'PDF & Screenshot', 'browser automation', 'Browser Grid', or 'web scraping'. Console + SDK (Java/Node.js/Python for PDF/Screenshot + Browser Grid) + CLI (for Browser Logic functions).",
+        "metadata": {
+          "version": "2.0.1"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-smartbrowz/SKILL.md",
+          "digest": "sha256:db3cb742b87a9392fd8d2635c902abe9246b28e931dffa328f1462e708bffc55",
+          "size": 6335
+        },
+        {
+          "uri": "skill://catalyst-smartbrowz/references/smartbrowz-basics.md",
+          "digest": "sha256:9c6ae42e69551c228dd8c6a3da9709497f4a7a2cdf5fe251813722ce66c58665",
+          "size": 25332
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-stratus/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-stratus",
+        "description": "Catalyst Stratus — object storage service with upload/download, signed URLs, and multipart upload support. Stratus uses its own SDK-based APIs (not S3-API-compatible). Migrate from AWS S3 or GCS using the Stratus Migration Tool. Trigger on 'Stratus', 'object storage', 'upload file', 'signed URL', 'putObject', 'getObject', or 'bucket'.",
+        "metadata": {
+          "version": "2.2.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-stratus/SKILL.md",
+          "digest": "sha256:bfe2de6adabb00af8f3227504f926b1946308f826611e6786d742e9dd9e18cc1",
+          "size": 2798
+        },
+        {
+          "uri": "skill://catalyst-stratus/references/stratus-basics.md",
+          "digest": "sha256:a2deb5411c6fd759956a0542b0db44d046ef58f7dbffde4cf8c9f69b0a598220",
+          "size": 16274
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-switch-dc/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-switch-dc",
+        "description": "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex enables one zcatalyst-<dc> server; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'.",
+        "metadata": {
+          "version": "2.0.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-switch-dc/SKILL.md",
+          "digest": "sha256:8286a0d697f8eb2f5444342e3706390d7ea41d460ae0976de60d13c386a95235",
+          "size": 2040
+        },
+        {
+          "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
+          "digest": "sha256:4d311a5aec3f49927caac845582c1d65820618b3aca5cdca114f7f96d36e5c3f",
+          "size": 2994
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-zia/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-zia",
+        "description": "Catalyst Zia Services — OCR, Face Analytics, Text Analytics, Object Detection, Barcode Reader, and Content Moderation via pre-trained AI APIs. Trigger on 'Zia', 'OCR', 'face detection', 'text analytics', 'object detection', 'barcode', 'content moderation', or 'image recognition'. DC restrictions: Identity Scanner Document Processing is IN DC only (API included); Facial Comparison works via API from any DC (console testing is IN DC only). For QuickML (AutoML, ML pipelines, LLM Serving, RAG) load catalyst-quickml instead.",
+        "metadata": {
+          "version": "3.0.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-zia/SKILL.md",
+          "digest": "sha256:ee811bd04f0a194a46ca322f1b8bf5b7250c0738254fc23552a3db0eb94c584f",
+          "size": 1936
+        },
+        {
+          "uri": "skill://catalyst-zia/references/zia-services.md",
+          "digest": "sha256:f6d78220c3d011524d934bc4c5e15ef5cf163eea2307887f87fa70d7e8217270",
+          "size": 4997
+        }
+      ]
+    },
+    {
+      "uri": "skill://catalyst-zoho-mcp/SKILL.md",
+      "frontmatter": {
+        "name": "catalyst-zoho-mcp",
+        "description": "Catalyst Zoho MCP — manage Catalyst infrastructure (tables, buckets, cache) via CatalystbyZoho_* MCP tools using natural language. Trigger on 'Zoho MCP', 'MCP tools', 'catalyst MCP', 'CatalystbyZoho', 'create table with AI', 'MCP setup', 'MCP config', 'global MCP server', 'infrastructure as conversation', 'MCP first', 'avoid Catalyst console', or 'use MCP instead of console'.",
+        "compatibility": "Requires an MCP-capable AI host: Claude Desktop, VS Code with GitHub Copilot, or Cursor.",
+        "metadata": {
+          "version": "2.3.0"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://catalyst-zoho-mcp/SKILL.md",
+          "digest": "sha256:97b2216ee5145ae166b2dd895cb6a65904ff4b3574ef807455c9414284927cb7",
+          "size": 3927
+        },
+        {
+          "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
+          "digest": "sha256:c71bfc54f6fb96cb12fddc2bb4ec41766301da6720142a2da558823b6e490868",
+          "size": 9511
+        },
+        {
+          "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",
+          "digest": "sha256:2f5afe2a8c027366239a814ebc15c74da81ab86471b2c2c12e4c51fe6fe958e1",
+          "size": 2879
+        },
+        {
+          "uri": "skill://catalyst-zoho-mcp/references/zoho-mcp.md",
+          "digest": "sha256:294cf3ecb6903abf16875963e00c81ceeb6f8f7b9d93b9c76f01ade4248f753c",
+          "size": 14126
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 ---
 name: catalyst-functions
-description: "Catalyst serverless functions — all 7 types (Basic I/O, Advanced I/O, Event, Cron, Job, Integration, Browser Logic), handler signatures, catalyst-config.json, Security Rules, API Gateway routing, file uploads, busboy, Express middleware, environment variables, function URL, and function testing. Requires MCP connection — check for CatalystbyZoho_* tools before any operation. Trigger on 'write a function', 'catalyst function', 'API Gateway', 'Security Rules', 'function not found', 'function returns 401', 'busboy', 'middleware', 'function URL', 'environment variable in function', 'duplicate CORS headers', 'CORS error in browser', 'Access-Control-Allow-Origin multiple values', 'function URL 404', 'execute suffix', 'function timeout', 'function hangs', or any function type question. Do NOT use for persistent servers, long-running processes, or Docker deployments — use catalyst-appsail instead."
-compatibility: "Requires Catalyst CLI (`npm install -g zcatalyst-cli`) and Node.js v20 (recommended; v14–v18 also supported). Java functions also require JDK 8, 11, or 17. Python functions require Python 3.9."
+description: "Catalyst serverless functions — all 7 types (Basic I/O, Advanced I/O, Event, Cron, Job, Integration, Browser Logic), handler signatures, catalyst-config.json, Security Rules, API Gateway routing, file uploads, busboy, Express middleware, environment variables, function URL, and function testing. Requires MCP connection — check for ZohoMCP_* meta-tools before any operation. Trigger on 'write a function', 'catalyst function', 'API Gateway', 'Security Rules', 'function not found', 'function returns 401', 'busboy', 'middleware', 'function URL', 'environment variable in function', 'duplicate CORS headers', 'CORS error in browser', 'Access-Control-Allow-Origin multiple values', 'function URL 404', 'execute suffix', 'function timeout', 'function hangs', or any function type question. Do NOT use for persistent servers, long-running processes, or Docker deployments — use catalyst-appsail instead."
+compatibility: "Requires Catalyst CLI (`npm install -g zcatalyst-cli`). CLI 1.x needs Node.js 20+; CLI 2.x needs Node.js 24.15.0 or later. Java functions also require JDK 8, 11, or 17. Python functions require Python 3.9."
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 ## How It Works
@@ -12,15 +12,14 @@ metadata:
 - If the user is asking a how-to or conceptual question ("how do I write a function", "show me a Basic I/O handler", "how does Security Rules work"), answer directly with the correct code or explanation. Do NOT inspect the working directory, do NOT generate a CLAUDE.md, do NOT switch into codebase-analysis mode. Empty directory = fine for how-to questions.
 - Only inspect the filesystem when the user explicitly asks to scaffold, add, or deploy something in their project.
 
-1. **Verify local scaffold (only when scaffolding, not for how-to questions) — both `catalyst init` and `functions:add` support non-interactive mode (CLI v1.27.0+).**
-   Check whether `.catalystrc` exists. If missing, use MCP tools to get the org ID and project ID, then run:
+1. **Verify local scaffold (only when scaffolding, not for how-to questions).** Follow `../catalyst-basics/references/preflight.md` first. Check whether `.catalystrc` exists. If missing, use MCP tools to get the org ID and project ID, then run non-interactive init (`-ni` on CLI 1.x, `--non-interactive` on CLI 2.x):
    ```bash
-   catalyst init --org <orgId> -p <projectId> -ni
+   catalyst init --org <orgId> -p <projectId> --non-interactive
    ```
-   Never ask the user to run `catalyst init` interactively. NI mode can only link an existing project — if none exists, tell the user to create one in the console first. `catalyst.json` does not exist yet after `init -ni` — that is expected. Add functions next (this creates `catalyst.json`):
+   Never ask the user to run `catalyst init` interactively. Non-interactive init can only link an existing project — if none exists, tell the user to create one in the console first. `catalyst.json` does not exist yet after init — that is expected. Add functions next (this creates `catalyst.json`). CLI 2.x uses spaced commands; CLI 1.x uses the colon form:
    ```bash
-   catalyst functions:add --name <name> --type <type> --stack <stack> -ni
-   # e.g. catalyst functions:add --name api --type aio --stack node20 -ni
+   catalyst functions add --name <name> --type <type> --stack <stack> --non-interactive
+   # CLI 1.x: catalyst functions:add --name api --type aio --stack node20 -ni
    ```
 
 2. **Identify the function type** — Basic I/O for simple request/response, Advanced I/O for raw HTTP control, Event for trigger-based, Cron/Job for scheduled, Integration for Zoho service events, Browser Logic for Puppeteer.

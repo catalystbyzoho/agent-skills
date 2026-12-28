@@ -96,7 +96,7 @@ After creating a project in the console, link it to a local directory:
 cd my-app-folder
 catalyst init
 # or if project already exists:
-catalyst project:use "My Project Name"
+catalyst project use "My Project Name"   # CLI 1.x: project:use
 ```
 
 Verify the link:

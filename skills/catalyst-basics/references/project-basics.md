@@ -93,7 +93,7 @@ Written by `catalyst init` to the project root. If missing, `catalyst deploy` fa
 }
 ```
 
-To read the active project: `defaults.project` gives the active `idx`; find the matching `projects[]` entry — its `id` is the project ID (`-p` value), and its `env[0].id` is the org ID (`--org` value). Note the org ID lives inside the `env` array, which is counterintuitive.
+Match `actives.project` to a project `idx`, then try `defaults.project`. If neither matches, no project is selected. Stop and confirm the project with the user. Use the matching project's `id` for `-p`. Match `actives.env` for the active project or `defaults.env` for the default project to an `env[].idx` in that project. Use its `id` for `--org`. If no environment matches, stop and confirm it with the user. On CLI 2.x, also read `catalyst status --json` and treat `data.project` as authoritative when it is present.
 
 ---
 

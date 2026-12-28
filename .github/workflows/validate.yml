@@ -1,0 +1,96 @@
+name: Validate
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Select the comparison base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "VERSION_BASE=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION_BASE=${{ github.event.before }}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Skill and plugin versions
+        run: scripts/check-versions.sh "$VERSION_BASE"
+
+      - name: Manifests in sync with manifest.source.json
+        run: node tools/sync-manifests.js --check
+
+      - name: Shared MCP config in sync with the DC list
+        run: node tools/gen-mcp.js --check
+
+      - name: Skills manifest (Skills over MCP) in sync and valid
+        run: node tools/gen-skills-manifest.js --check
+
+      - name: Manifest JSON files parse
+        run: |
+          for f in $(git ls-files '*.json'); do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done
+
+      - name: Shared session hook parses
+        run: node --check platforms/shared/session-context.js
+
+      - name: Antigravity hook scripts parse
+        run: |
+          node --check platforms/antigravity/hooks/session-start.cjs
+          node --check platforms/antigravity/hooks/pre-tool-guard.mjs
+
+      - name: Codex hook script parses
+        run: node --check platforms/codex/hooks/catalyst-context.js
+
+      - name: Cursor hook script parses
+        run: node --check platforms/cursor/hooks/catalyst-context.js
+
+      - name: Claude hook script parses
+        run: node --check platforms/claude/hooks/catalyst-context.js
+
+      - name: Copilot hook script parses
+        run: node --check platforms/copilot/hooks/catalyst-context.js
+
+      - name: Antigravity command guard
+        run: node tools/check-antigravity-guard.js
+
+      - name: Session hooks against a fixture workspace
+        run: node tools/check-session-hooks.js
+
+  hooks-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Shared session hook parses
+        run: node --check platforms/shared/session-context.js
+
+      - name: Session hook scripts parse
+        run: |
+          node --check platforms/antigravity/hooks/session-start.cjs
+          node --check platforms/codex/hooks/catalyst-context.js
+          node --check platforms/cursor/hooks/catalyst-context.js
+          node --check platforms/claude/hooks/catalyst-context.js
+          node --check platforms/copilot/hooks/catalyst-context.js
+
+      - name: Antigravity command guard
+        run: node tools/check-antigravity-guard.js
+
+      - name: Session hooks against a fixture workspace
+        run: node tools/check-session-hooks.js

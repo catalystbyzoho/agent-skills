@@ -127,8 +127,12 @@ Be respectful, constructive, and helpful. We're all here to make Catalyst develo
 
 ## Plugin manifests — keep in sync
 
-When updating the skill description, update ALL four manifest files to keep them identical:
-- `.claude-plugin/plugin.json`
-- `.claude-plugin/marketplace.json`
-- `.cursor-plugin/plugin.json`
-- `gemini-extension.json`
+Shared fields (version, description, license) live in `manifest.source.json` and are copied to every platform manifest by `node tools/sync-manifests.js`. Never edit them by hand in the individual manifests.
+
+When any skill changes, bump the unified plugin version once in the same PR:
+
+```bash
+node tools/bump-plugin-version.js          # level derived from your skill bumps
+node tools/sync-manifests.js --check
+scripts/check-versions.sh origin/main      # fails if skills or the plugin version were not bumped
+```

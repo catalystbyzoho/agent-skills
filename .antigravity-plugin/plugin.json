@@ -1,0 +1,34 @@
+{
+  "name": "catalyst-by-zoho",
+  "displayName": "Catalyst by Zoho",
+  "version": "2.2.0",
+  "description": "AI agent skill for Catalyst by Zoho — full-stack serverless cloud platform. Covers all services, SDKs, CLI, architecture patterns, pricing, migration guides, and Zoho MCP tool-based resource management.",
+  "logo": "platforms/cursor/assets/catalyst_logo.svg",
+  "suggestedPrompts": [
+    "Create a Catalyst serverless function that reads rows from the Data Store",
+    "Deploy my Catalyst project and verify it",
+    "Switch my Catalyst MCP server to the IN data center"
+  ],
+  "keywords": [
+    "catalyst",
+    "zoho",
+    "mcp",
+    "serverless",
+    "cloud",
+    "datastore",
+    "zcql",
+    "appsail",
+    "stratus",
+    "functions"
+  ],
+  "author": {
+    "name": "Catalyst by Zoho",
+    "url": "https://docs.catalyst.zoho.com/en/"
+  },
+  "homepage": "https://github.com/catalystbyzoho/agent-skills",
+  "repository": "https://github.com/catalystbyzoho/agent-skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./skills"
+  ]
+}

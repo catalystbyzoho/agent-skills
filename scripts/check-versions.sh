@@ -7,7 +7,8 @@ base_ref="${1:-origin/main}"
 cd "$(git rev-parse --show-toplevel)"
 
 base=$(git merge-base "$base_ref" HEAD)
-repo_major=$(sed -n 's/.*"version": *"\([0-9]*\)\..*/\1/p' .claude-plugin/plugin.json | head -1)
+# Skill versions stay on the 2.x line. They are independent of the plugin version.
+skill_major=2
 
 version_of() { sed -n 's/^  version: *"\(.*\)".*/\1/p' | head -1; }
 
@@ -25,7 +26,6 @@ changed=$( { git diff --name-only "$base" -- skills; git ls-files --others --exc
 
 if [ -z "$changed" ]; then
   echo "No skill changes against $base_ref."
-  exit 0
 fi
 
 fail=0
@@ -45,8 +45,8 @@ for skill in $changed; do
   fi
 
   if [ -z "$old" ]; then
-    if [ "$now" = "${repo_major}.0.0" ]; then status="ok (new skill)"
-    else status="FAIL: new skill must start at ${repo_major}.0.0"; fail=1; fi
+    if [ "$now" = "${skill_major}.0.0" ]; then status="ok (new skill)"
+    else status="FAIL: new skill must start at ${skill_major}.0.0"; fail=1; fi
     old="new"
   elif [ "$now" = "$old" ]; then
     status="FAIL: changed but not bumped"; fail=1
@@ -57,5 +57,24 @@ for skill in $changed; do
   fi
   printf "%-28s %-8s %-8s %s\n" "$skill" "$old" "$now" "$status"
 done
+
+# Ignore date tags. Before the first semver tag, use the base plugin manifest.
+plugin_version() { node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version"; }
+plugin_now=$(plugin_version < manifest.source.json)
+base_file=manifest.source.json
+git cat-file -e "$base:$base_file" 2>/dev/null || base_file=.claude-plugin/plugin.json
+plugin_old=$(git show "$base:$base_file" | plugin_version)
+published=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 || true)
+if [ -n "$published" ] && greater "$published" "$plugin_old"; then
+  plugin_old="$published"
+fi
+if greater "$plugin_now" "$plugin_old" || { [ -z "$changed" ] && [ "$plugin_now" = "$plugin_old" ]; }; then
+  pstatus="ok"
+elif [ "$plugin_now" = "$plugin_old" ]; then
+  pstatus="FAIL: skills changed but plugin version not bumped"; fail=1
+else
+  pstatus="FAIL: plugin version went down"; fail=1
+fi
+printf "%-28s %-8s %-8s %s\n" "(plugin)" "$plugin_old" "$plugin_now" "$pstatus"
 
 exit "$fail"

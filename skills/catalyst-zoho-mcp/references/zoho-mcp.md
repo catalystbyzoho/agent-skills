@@ -11,14 +11,14 @@ The Catalyst global MCP endpoint changes by data center. Use the URL that matche
 
 | DC | Region | Global MCP URL (full — use as-is, do not append anything) |
 |------|------|------|
-| US | United States | `https://catalyst.zohomcp.com/mcp/message` |
-| EU | Europe | `https://catalyst.zohomcp.eu/mcp/message` |
-| IN | India | `https://catalyst.zohomcp.in/mcp/message` |
-| AU | Australia | `https://catalyst.zohomcp.com.au/mcp/message` |
-| CA | Canada | `https://catalyst.zohomcp.ca/mcp/message` |
-| SA | Saudi Arabia | `https://catalyst.zohomcp.sa/mcp/message` |
-| JP | Japan | `https://catalyst.zohomcp.jp/mcp/message` |
-| UAE | United Arab Emirates | `https://catalyst.zohomcp.ae/mcp/message` |
+| US | United States | `https://zcatalyst.zohomcp.com/mcp/message` |
+| EU | Europe | `https://zcatalyst.zohomcp.eu/mcp/message` |
+| IN | India | `https://zcatalyst.zohomcp.in/mcp/message` |
+| AU | Australia | `https://zcatalyst.zohomcp.com.au/mcp/message` |
+| CA | Canada | `https://zcatalyst.zohomcp.ca/mcp/message` |
+| SA | Saudi Arabia | `https://zcatalyst.zohomcp.sa/mcp/message` |
+| JP | Japan | `https://zcatalyst.zohomcp.jp/mcp/message` |
+| UAE | United Arab Emirates | `https://zcatalyst.zohomcp.ae/mcp/message` |
 
 
 **Step 2 — Add your DC-specific URL to your AI client:**
@@ -32,7 +32,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "streamable-http",
       "url": "<dc-mcp-url>"
     }
@@ -45,7 +45,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "streamable-http",
       "url": "<dc-mcp-url>"
     }
@@ -58,7 +58,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 ```json
 {
   "servers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "http",
       "url": "<dc-mcp-url>"
     }
@@ -70,7 +70,22 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 Restart your AI client. It will open a browser window and prompt you to log in to your Zoho account and grant access. This happens once — the token is stored automatically by the client.
 
 **Step 4 — Verify:**
-Look for `CatalystbyZoho_*` tools in your client's tool list. Done.
+Look for the `ZohoMCP_*` meta-tools in your client's tool list. The `CatalystbyZoho_*` operations are called through `ZohoMCP_executeTool`. Done.
+
+## Setup — Personal MCP Server
+
+A custom server is created in the Zoho MCP console for the account data center. Open that console, add the Catalyst by Zoho tools, set authorization to On Demand, and copy the Server URL the console shows. Put that URL in the client MCP config. Do not assume every data center uses `mcp.zoho.com`.
+
+| Data center | Console host |
+|-------------|----------------|
+| United States (US) | `https://mcp.zoho.com` |
+| Europe (EU) | `https://mcp.zoho.eu` |
+| India (IN) | `https://mcp.zoho.in` |
+| Australia (AU) | `https://mcp.zoho.com.au` |
+| Canada (CA) | `https://mcp.zohocloud.ca` |
+| Saudi Arabia (SA) | `https://mcp.zoho.sa` |
+| Japan (JP) | `https://mcp.zoho.jp` |
+| United Arab Emirates (UAE) | `https://mcp.zoho.ae` |
 
 
 ## How to Call Tools Correctly
@@ -142,7 +157,7 @@ The tools available depend on which Catalyst tools are configured in your Zoho M
 > - If a list/get is genuinely needed, surface only non-secret fields: `cron_name`, `id`, the `url` path, schedule, `cron_status`.
 > - Never place header secret values inside an MCP tool-call prompt either — read them from local app config at call time only.
 
-For the full catalog of available tools, check your AI client's tool list after connecting — all tools shown with the `CatalystbyZoho_` prefix are available to use.
+For the full catalog of available tools, call `ZohoMCP_listTools` after connecting. The `CatalystbyZoho_*` names are `tool_name` values for `ZohoMCP_executeTool`, not entries in the visible tool list.
 
 ---
 
@@ -163,7 +178,7 @@ When an AI agent needs to create or manage Catalyst infrastructure (tables, cach
 Need to create Catalyst infrastructure?
         │
         ▼
-Are CatalystbyZoho_* tools visible in tool list?
+Are ZohoMCP_* meta-tools visible in tool list?
         │
    YES──┘──NO
    │          │
@@ -205,8 +220,8 @@ CatalystbyZoho_Create_Table({
 
 Before instructing a user to open the Catalyst Console for any infrastructure task:
 
-1. Check if `CatalystbyZoho_*` tools are in the available tool list
-2. If YES → use the appropriate `CatalystbyZoho_*` tool directly
+1. Check if the `ZohoMCP_*` meta-tools are in the available tool list
+2. If YES → call the appropriate `CatalystbyZoho_*` operation through `ZohoMCP_executeTool`
 3. If NO → load `references/zoho-mcp.md` and guide the user through MCP setup first
 4. Only after exhausting MCP options → provide manual Console instructions
 
@@ -283,10 +298,10 @@ Guessing the legacy shape instead produces `jobpool Name and Id cannot be null`,
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| `CatalystbyZoho_*` tools not showing | MCP server not connected or URL wrong | Verify URL in client config; restart client after saving |
+| `ZohoMCP_*` meta-tools not showing | MCP server not connected or URL wrong | Verify URL in client config; restart client after saving. `CatalystbyZoho_*` names are not listed as tools. |
 | `PERMISSION_NEEDED` on table operations | Project context not set | Run `CatalystbyZoho_List_All_Organizations` → `List_All_Projects` first |
 | Operations applying to wrong project | Skipped pre-flight | Always run the org → project → verify sequence before any operation |
-| MCP server shows red/error *(Option B)* | Token expired or URL invalid | Regenerate the authenticated URL at mcp.zoho.com |
+| MCP server shows red/error *(Option B)* | Token expired or URL invalid | Regenerate the authenticated URL in the Zoho MCP console for your data center |
 | Browser auth loop not completing *(Option A)* | AI client doesn't support OAuth 2.0 browser flow | Check client version supports MCP 2025-03; try a different supported client |
 | MCP targets wrong environment | Zoho MCP defaults to Development | Switch environment explicitly in the Zoho MCP console if production is needed (use caution) |
 | `INVALID_INPUT: job_name must contain only alphanumeric and underscore` on `CatalystbyZoho_Create_Immediate_Job` | `job_name` contains hyphens or spaces | Use underscores only — `doc_audit_run_1` not `doc-audit-run-1` |

@@ -6,10 +6,16 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+
   release:
+    needs: validate
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
@@ -19,21 +25,31 @@ jobs:
       - name: Generate release tag
         id: tag
         run: |
-          TAG="v$(date +'%Y.%m.%d')-$(git rev-parse --short HEAD)"
+          VERSION=$(node -p "require('./manifest.source.json').version")
+          TAG="v${VERSION}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG already exists; bump version in manifest.source.json to release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Create release zips
+        if: steps.tag.outputs.exists == 'false'
         run: |
           zip -r catalyst-agent-skills.zip . \
             --exclude ".git/*" \
-            --exclude ".github/*" \
+            --exclude ".github/workflows/*" \
             --exclude "*.DS_Store"
           cd skills && zip -r ../catalyst-skills-only.zip . --exclude "*.DS_Store" && cd .. && zip catalyst-skills-only.zip README.md
 
       - name: Create GitHub Release
+        if: steps.tag.outputs.exists == 'false'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: "Release ${{ steps.tag.outputs.tag }}"
           body: |
             Automated release from commit [${{ github.sha }}](https://github.com/${{ github.repository }}/commit/${{ github.sha }})
@@ -42,7 +58,7 @@ jobs:
 
             | Artifact | Contents |
             |----------|----------|
-            | `catalyst-agent-skills.zip` | Full repository (excludes `.git`, `.github`) |
+            | `catalyst-agent-skills.zip` | Full repository (excludes `.git` and `.github/workflows`; includes the marketplace files in `.claude-plugin`, `.cursor-plugin`, `.agents/plugins` and `.github/plugin`) |
             | `catalyst-skills-only.zip` | Skill folders + `README.md` at root (no `skills/` wrapper) |
           files: |
             catalyst-agent-skills.zip

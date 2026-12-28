@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "zcatalyst": {
+      "serverUrl": "https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message",
+      "variables": [
+        {
+          "name": "DC_DOMAIN",
+          "title": "Catalyst data center domain",
+          "description": "in (IN), com (US), eu (EU), com.au (AU), ca (CA), sa (SA), jp (JP), ae (UAE). Enter the domain for your account data center, for example in."
+        }
+      ]
+    }
+  }
+}

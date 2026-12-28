@@ -1,28 +1,29 @@
 > **⚠️ PRE-FLIGHT CHECK (in order):**
 >
 > **Step 1 — MCP connection (MUST come first).**
-> Check that `CatalystbyZoho_*` tools are available. If they are NOT, STOP immediately.
+> Follow `../../catalyst-basics/references/preflight.md`. Confirm the `ZohoMCP_*` meta-tools are present. If they are NOT, STOP immediately.
 > Do NOT check for `.catalystrc`, do NOT run any CLI commands, do NOT scaffold any files.
-> Guide the user to set up Zoho MCP first (see the SKILL.md setup instructions). Resume only after the user confirms MCP tools are visible.
+> Guide the user to set up Zoho MCP first (see the SKILL.md setup instructions). Resume only after the user confirms the `ZohoMCP_*` meta-tools are visible.
 >
 > **Step 2 — Project context.**
-> Run `CatalystbyZoho_List_All_Organizations` → `CatalystbyZoho_List_All_Projects` to confirm which org ID and project ID you are working with.
+> Complete the pre-flight confirmation of org and project. Call `CatalystbyZoho_List_All_Organizations` and `CatalystbyZoho_List_All_Projects` through `ZohoMCP_executeTool` only as that gate directs.
 >
 > **Step 3 — Local scaffold check.**
 > Check whether `.catalystrc` exists in the current directory.
 > - **If `.catalystrc` exists:** project is initialized — proceed.
-> - **If `.catalystrc` does NOT exist:** use org ID and project ID from Step 2:
+> - **If `.catalystrc` does NOT exist:** use the confirmed org ID and project ID:
 >   ```bash
->   catalyst init --org <orgId> -p <projectId> -ni
+>   catalyst init --org <orgId> -p <projectId> --non-interactive
 >   ```
+>   CLI 1.x uses `-ni` instead of `--non-interactive`.
 >   **Never ask the user to run `catalyst init` interactively. Never create `.catalystrc` or `catalyst.json` manually.**
 >
-> `catalyst init -ni` only creates `.catalystrc`. `catalyst.json` is absent at this point — that is expected.
+> Non-interactive `catalyst init` only creates `.catalystrc`. `catalyst.json` is absent at this point — that is expected.
 >
-> **Step 3b — Adding functions (non-interactive, CLI v1.27.0+).**
-> Run this to add a function — it creates `catalyst.json` on first run:
+> **Step 3b — Adding functions (non-interactive).**
+> Run this to add a function — it creates `catalyst.json` on first run. CLI 2.x uses the spaced command; CLI 1.x uses `functions:add` and `-ni`:
 > ```bash
-> catalyst functions:add --name <name> --type <type> --stack <stack> -ni
+> catalyst functions add --name <name> --type <type> --stack <stack> --non-interactive
 > ```
 > Valid `--type` values: `bio`, `aio`, `event`, `cron`, `job`, `integ`, `browserlogic`
 > Valid `--stack` values: `node24`/`node22`/`node20`/`node18`, `java25`/`java21`/`java17`/`java11`/`java8`, `python_3_13`/`python_3_12`/`python_3_11`/`python_3_10`

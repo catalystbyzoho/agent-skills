@@ -1,0 +1,24 @@
+{
+  "name": "catalyst-by-zoho",
+  "description": "Official plugin for Catalyst by Zoho — AI agent skills for the agent-ready, full-stack cloud.",
+  "owner": {
+    "name": "Catalyst by Zoho",
+    "email": "support@zohocatalyst.com"
+  },
+  "plugins": [
+    {
+      "name": "catalyst-by-zoho",
+      "displayName": "Catalyst by Zoho",
+      "description": "AI agent skill for Catalyst by Zoho — the agent-ready, full-stack cloud. Covers all services, SDKs, CLI, architecture patterns, pricing, migration guides, and Zoho MCP tool-based resource management.",
+      "category": "development",
+      "tags": [
+        "catalyst",
+        "zoho",
+        "serverless",
+        "cloud-services",
+        "backend"
+      ],
+      "source": "./"
+    }
+  ]
+}

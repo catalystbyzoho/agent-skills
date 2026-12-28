@@ -1,0 +1,68 @@
+{
+  "mcpServers": {
+    "zcatalyst-in": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.in/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": true
+    },
+    "zcatalyst-us": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.com/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    },
+    "zcatalyst-eu": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.eu/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    },
+    "zcatalyst-au": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.com.au/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    },
+    "zcatalyst-ca": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.ca/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    },
+    "zcatalyst-sa": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.sa/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    },
+    "zcatalyst-jp": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.jp/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    },
+    "zcatalyst-uae": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.ae/mcp/message",
+      "http_headers": {
+        "X-ZMCP-Client": "codex"
+      },
+      "enabled": false
+    }
+  }
+}

@@ -2,7 +2,7 @@
 name: catalyst-by-zoho
 description: "Expert coding assistant for Catalyst by Zoho — Zoho's full-stack cloud platform. Use for any question about Catalyst services, CLI, SDKs, architecture, pricing, or Zoho MCP tool-based infrastructure management."
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # Catalyst by Zoho — Skill Index
@@ -13,7 +13,7 @@ This is the routing layer. Load the most specific matching skill — do not answ
 
 ## Philosophy
 
-- **Prefer MCP over asking.** If `CatalystbyZoho_*` tools are available, use them. Never ask the user to copy IDs from the console.
+- **Prefer MCP over asking.** If the `ZohoMCP_*` meta-tools are available, use them (call `CatalystbyZoho_*` operations through `ZohoMCP_executeTool`). Never ask the user to copy IDs from the console.
 - **Default to Development.** Always target the Development environment unless the user explicitly says "production" or "deploy to prod".
 - **"Build an app" means Slate + Function by default.** When a user says "build an app", "create an app", or "make a simple app" without specifying backend-only, the default output is a **Slate frontend + Advanced I/O function backend**. Do NOT build only a function and call it an app. If the user's intent is clearly backend-only (e.g. "build an API", "write a function"), skip Slate.
 - **Prefer Functions over AppSail for simple HTTP.** Functions are cheaper (per-invocation billing), simpler to deploy, and require no infrastructure management. Reach for AppSail only when the use case genuinely requires a persistent process, or a custom runtime.
@@ -25,8 +25,8 @@ This is the routing layer. Load the most specific matching skill — do not answ
 
 ## How It Works
 
-1. **Pre-flight** — Check that `.catalystrc` and `catalyst.json` exist. If missing, use MCP to get org/project IDs and run `catalyst init --org <orgId> -p <projectId> -ni`. Never use interactive `catalyst init`.
-2. **MCP check** — Look for `CatalystbyZoho_*` tools. If available, use MCP to fetch org/project IDs instead of asking the user.
+1. **Pre-flight** — Before project-mutating work, load `catalyst-basics` `references/preflight.md` and follow it. Then check that `.catalystrc` and `catalyst.json` exist; if missing, run `catalyst init` non-interactively with the confirmed org and project IDs. Never use interactive `catalyst init`.
+2. **MCP check** — Look for the `ZohoMCP_*` meta-tools; `CatalystbyZoho_*` operations are invoked through `ZohoMCP_executeTool`, not listed as tools. If available, use MCP to fetch org/project IDs instead of asking the user.
 3. **Route** — Match the query to the most specific service in the routing table below.
 4. **Load lazily** — Read ONLY the single reference file needed for the current step. Do NOT preload multiple skills upfront. For "build an app" requests: (a) assume **Slate frontend + AIO function** unless the user says backend-only, (b) sketch the architecture briefly and confirm with the user before building, (c) then load one reference file per service as you write each part — `catalyst-slate` for the frontend, `catalyst-functions` for the backend.
 5. **Cost check** — Only load `catalyst-pricing` if the user specifically asks about cost, or if the plan includes AppSail, Stratus, or other paid-tier services. Skip for basic Functions + DataStore projects (likely free tier).
@@ -41,7 +41,7 @@ Use this skill for queries containing: Catalyst, zcatalyst, AppSail, Data Store,
 ## Pre-flight gate (project-mutating tasks only)
 
 **Step 1 — MCP check (do this before anything else for infrastructure tasks):**
-Look for `CatalystbyZoho_*` tools in your tool list.
+Look for the `ZohoMCP_*` meta-tools in your tool list (`CatalystbyZoho_*` operations are invoked through `ZohoMCP_executeTool`).
 - **If present** — use MCP to fetch org/project IDs. Never ask the user to copy IDs from the console.
   **How to call MCP tools correctly:**
   1. `ZohoMCP_getSchema` takes `query_params`, NOT `body`:
@@ -63,17 +63,18 @@ Look for `CatalystbyZoho_*` tools in your tool list.
   4. Tools with no required path variables (e.g. `List_All_Organizations`, `List_All_Projects`) can be called with `arguments: {}`.
 - **If NOT present and the task creates resources, writes files, deploys, or reads project IDs** — **HARD STOP.** Do NOT write any code or create any files. Tell the user:
   > "Zoho MCP needs to be connected before I can work with your Catalyst project. Load the `catalyst-zoho-mcp` skill to set it up — it takes under a minute."
-  Do not proceed until `CatalystbyZoho_*` tools are visible.
+  Do not proceed until the `ZohoMCP_*` meta-tools are visible.
 
 **This gate applies only when the task writes Catalyst project files, deploys, reads project/environment IDs, or performs MCP project operations.** Skip it for informational questions (pricing, architecture advice, service selection, "what is Catalyst?", install help, SDK usage, or any question that doesn't require an initialized project).
 
 **For project-mutating tasks: verify `.catalystrc` and `catalyst.json` exist in the working directory.**
 - If missing → use MCP tools to get the org ID and project ID, then run:
   ```bash
-  catalyst init --org <orgId> -p <projectId> -ni
+  catalyst init --org <orgId> -p <projectId> --non-interactive
   ```
+  CLI 1.x uses `-ni` instead of `--non-interactive`.
   **Never ask the user to run `catalyst init` interactively. Never create `.catalystrc` or `catalyst.json` yourself — they must be generated by the CLI.**
-  **Note:** NI mode can only link an existing project. If no project exists yet, tell the user to create one in the Catalyst console, then come back — you'll link it with `catalyst init -ni`.
+  **Note:** Non-interactive init can only link an existing project. If no project exists yet, tell the user to create one in the Catalyst console, then come back — you'll link it with `catalyst init --non-interactive` (CLI 1.x: `-ni`).
 
 ---
 
@@ -128,6 +129,7 @@ New to Catalyst? Here's what each service does in one line:
 | SmartBrowz — headless browser, Puppeteer, Playwright, Selenium, Browser Logic, PDF generation, screenshot, Browser Grid, Dataverse | `catalyst-smartbrowz` |
 | Job Scheduling — job pools, immediate/background jobs, crons (Periodic/OneTime/Calendar/CronExpression), `submitJob`, `createCron`, retries | `catalyst-job-scheduling` |
 | Zoho MCP — MCP setup, `CatalystbyZoho_*` tools, infra-as-conversation | `catalyst-zoho-mcp` |
+| Switch the regional MCP data center — wrong DC, empty org list, change region | `catalyst-switch-dc` |
 | Skill gave wrong or outdated guidance — user reporting an error | load `references/skill-feedback.md` |
 
 ---
@@ -163,15 +165,15 @@ These services are **unavailable** in the listed data centers. Building with the
 
 ## Non-Interactive Mode
 
-CLI v1.27.0+ supports non-interactive (NI) mode — the CLI takes all answers from flags and sensible defaults instead of prompting.
+CLI v1.27.0+ supports non-interactive mode — the CLI takes all answers from flags and sensible defaults instead of prompting. Run `catalyst --version` first. CLI 2.x rejects `-ni` and colon commands: use `--non-interactive` and spaced commands (`functions add`, `config list`). CLI 1.x uses `-ni` and colon commands (`functions:add`, `config:list`). CLI 2.x needs Node 24.15.0 or later.
 
-**Enable:** Add `-ni` (or `--non-interactive`) to any supported command, or set `ZCATALYST_NON_INTERACTIVE=1` in the environment.
+**Enable:** Add `--non-interactive` on CLI 2.x, or `-ni` on CLI 1.x. CLI 2.x also reads `CATALYST_NON_INTERACTIVE=1`; CLI 1.x reads `ZCATALYST_NON_INTERACTIVE=1`.
 
-**Disabled commands:** `functions:setup` → use `functions:add -ni`; `functions:shell` → use `functions:execute`
+**Disabled commands:** CLI 1.x `functions:setup` → `functions:add -ni`; CLI 2.x → `functions add --non-interactive`. `functions:shell` / `functions shell` → `functions execute` on 2.x, `functions:execute` on 1.x.
 
-**Blocked options:** `--remote` on `functions:delete` and `client:delete` is not allowed in NI mode.
+**Blocked options:** `--remote` on function and client delete is not allowed in non-interactive mode.
 
-**Tip:** `catalyst <command> -ni --help` shows the NI-specific help for that command.
+**Tip:** `catalyst <command> --non-interactive --help` (CLI 1.x: `-ni`) shows the non-interactive help for that command.
 
 ---
 
@@ -197,18 +199,19 @@ After `catalyst init`, a `.catalystrc` file is written to the project root. Read
 ```
 
 **How to read the active project ID and org ID:**
-1. Read `defaults.project` → this is the active project's `idx` value
-2. Find the entry in `projects` where `idx` matches → get its `id` → this is the **project ID** to use with `-p`
-3. From the same entry, read `env[0].id` → this is the **org ID** to use with `--org`
+1. Match `actives.project` to a project `idx`, then try `defaults.project`. If neither matches, no project is selected. Stop and confirm the project with the user.
+2. Use the matching project's `id` for `-p`.
+3. Match `actives.env` for the active project or `defaults.env` for the default project to an `env[].idx` in that project. Use its `id` for `--org`. If no environment matches, stop and confirm it with the user.
+4. On CLI 2.x, also read `catalyst status --json`. When `data.project` is present, treat its `id`, `name`, and `environment` as the CLI's active project.
 
 ---
 
 ## Quick-reference: Top gotchas
 
 - **TERMINOLOGY: always say "organization" or "org", NEVER "portal"** — the `catalyst init` CLI prompt says "Select a default Catalyst portal" but this is the CLI's legacy wording; the correct term is organization
-- **`.catalystrc` / `catalyst.json` missing** → run `catalyst init --org <orgId> -p <projectId> -ni` (get IDs from MCP); never create these files manually, never use interactive `catalyst init`
-- **All Catalyst CLI commands default to non-interactive** (CLI v1.27.0+) — always use `-ni` with `--org`, `-p`, `--name`, `--type`, `--stack` flags; never fall back to interactive/arrow-key menus in agent context
-- **`catalyst functions:add` non-interactive** — `catalyst functions:add --name <n> --type <type> --stack <stack> -ni`
+- **`.catalystrc` / `catalyst.json` missing** → run `catalyst init --org <orgId> -p <projectId> --non-interactive` (CLI 1.x: `-ni`; get IDs from MCP); never create these files manually, never use interactive `catalyst init`
+- **All Catalyst CLI commands default to non-interactive** (CLI v1.27.0+) — always pass the non-interactive flag with `--org`, `-p`, `--name`, `--type`, `--stack`; never fall back to interactive/arrow-key menus in agent context
+- **Add a function non-interactively** — CLI 2.x: `catalyst functions add --name <n> --type <type> --stack <stack> --non-interactive`; CLI 1.x: `catalyst functions:add --name <n> --type <type> --stack <stack> -ni`
 - **ZCQL result rows are wrapped** → `rows.map(r => r.TableName)` to unwrap
 - **ZCQL max 300 rows/query** → use `LIMIT offset, count` for pagination
 - **ZAID differs between Dev and Prod** → #1 auth issue in production

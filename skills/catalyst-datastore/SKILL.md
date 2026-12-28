@@ -1,25 +1,24 @@
 ---
 name: catalyst-datastore
-description: "Catalyst Data Store — relational cloud database with ZCQL, CRUD operations, table permissions, and result pagination. Requires MCP connection — check for CatalystbyZoho_* tools before any operation. Trigger on 'Data Store', 'ZCQL', 'create table', 'executeZCQLQuery', 'table permissions', 'ROWID', 'boolean column', 'boolean always true', 'truthy string', 'boolean stored as string', or 'DataStore data types'. You MUST load this skill whenever writing code that reads or writes Data Store data — ZCQL result wrapping, boolean-as-string behavior, and App User permissions are non-obvious and cause silent bugs if skipped."
+description: "Catalyst Data Store — relational cloud database with ZCQL, CRUD operations, table permissions, and result pagination. Requires MCP connection — check for ZohoMCP_* meta-tools before any operation. Trigger on 'Data Store', 'ZCQL', 'create table', 'executeZCQLQuery', 'table permissions', 'ROWID', 'boolean column', 'boolean always true', 'truthy string', 'boolean stored as string', or 'DataStore data types'. You MUST load this skill whenever writing code that reads or writes Data Store data — ZCQL result wrapping, boolean-as-string behavior, and App User permissions are non-obvious and cause silent bugs if skipped."
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 ## PREREQUISITES — READ THIS FIRST
 
-**Before ANY Data Store operation, you MUST verify MCP connectivity.**
+**Before ANY Data Store operation, follow the readiness gate in `../catalyst-basics/references/preflight.md`.**
 
-- Search for `CatalystbyZoho_*` tools in your available tool list.
-- **If NOT found:** STOP. Do NOT write any code, scaffold files, or instruct Console steps. Load `catalyst-zoho-mcp` skill and guide the user through MCP setup. Do NOT proceed until the user confirms `CatalystbyZoho_*` tools are visible.
-- **If found:** Run `CatalystbyZoho_List_All_Organizations` → `CatalystbyZoho_List_All_Projects` to set project context, then continue to "How It Works".
+- Confirm the `ZohoMCP_*` meta-tools are present. `CatalystbyZoho_*` names are `tool_name` values passed to `ZohoMCP_executeTool`.
+- **If the meta-tools are absent:** STOP. Do NOT write any code, scaffold files, or instruct Console steps. Load `catalyst-zoho-mcp` and guide the user through MCP setup.
+- **If present:** complete the pre-flight confirmation of org and project, then continue to "How It Works".
 
 ### Execution Checklist (MUST follow in order)
 
-- [ ] Step 0: Confirm `CatalystbyZoho_*` tools visible → if none found → STOP, set up MCP first
-- [ ] Step 1: Run `CatalystbyZoho_List_All_Organizations`
-- [ ] Step 2: Run `CatalystbyZoho_List_All_Projects`
-- [ ] Step 3: For table creation → `CatalystbyZoho_Create_Table` | For existing tables → `CatalystbyZoho_List_All_Tables`
-- [ ] Step 4: Proceed with the operation
+- [ ] Step 0: Confirm `ZohoMCP_*` meta-tools are visible → if none found → STOP, set up MCP first
+- [ ] Step 1: Follow `../catalyst-basics/references/preflight.md` and confirm the org and project with the user
+- [ ] Step 2: For table creation → `CatalystbyZoho_Create_Table` | For existing tables → `CatalystbyZoho_List_All_Tables` (via `ZohoMCP_executeTool`)
+- [ ] Step 3: Proceed with the operation
 
 ---
 

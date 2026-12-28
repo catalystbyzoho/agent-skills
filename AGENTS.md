@@ -120,7 +120,7 @@ Brief one-line intro.
 1. Create `skills/catalyst-{service}/SKILL.md` following the format above.
 2. Create `skills/catalyst-{service}/references/{service}-basics.md` with the core technical content.
 3. Add a row to the routing table in `skills/catalyst-by-zoho/SKILL.md`.
-4. Set `metadata.version: "2.0.0"` (the repo major version — see [Versioning](#versioning)).
+4. Set `metadata.version: "2.0.0"` (the skill major version — see [Versioning](#versioning)).
 5. Update `README.md` to list the new skill.
 
 ---
@@ -134,8 +134,8 @@ Every skill carries its own semver in `metadata.version` (`MAJOR.MINOR.PATCH`). 
 1. **Compare against `main`, not your last commit.** The version on `main` is the baseline. A PR bumps each changed skill **once**, at the highest level that applies across all of its changes in that PR. Adding more commits to an open PR does not add another bump unless the level goes up (then recompute from `main`).
 2. **Every changed skill gets a bump.** If any file under `skills/{skill}/` changes, that skill's `SKILL.md` version must change in the same PR.
 3. **Versions only go up.** A revert is a new change: bump forward (usually PATCH), never back to the old number.
-4. **New skills start at the repo major**, `X.0.0`, where `X` is the major version in `.claude-plugin/plugin.json` (currently `2.0.0`). Never `0.x` or `1.x`.
-5. **Skill majors are independent of the repo major.** A skill at `3.0.0` does not change the starting version for new skills; that only changes when the plugin itself goes to a new major.
+4. **New skills start at `2.0.0`.** Skill versions stay on the 2.x line. They are independent of the plugin version. Never `0.x` or `1.x`.
+5. **Skill majors are independent of the plugin major.** A skill at `3.0.0` does not change the starting version for new skills.
 
 ### Which level
 
@@ -149,14 +149,14 @@ Every skill carries its own semver in `metadata.version` (`MAJOR.MINOR.PATCH`). 
 
 | Case | What to do |
 |------|------------|
-| Topic split out into a **new** skill | New skill starts at `X.0.0`. Source skill gets MAJOR (it lost coverage). Router gets MINOR (new row). |
+| Topic split out into a **new** skill | New skill starts at `2.0.0`. Source skill gets MAJOR (it lost coverage). Router gets MINOR (new row). |
 | Topic moved into an **existing** skill | Source skill MAJOR, destination skill MINOR. |
 | Two skills merged | Surviving skill MAJOR. Removed skill's row deleted from the router; router MAJOR. |
 | Router (`skills/catalyst-by-zoho/SKILL.md`) | PATCH for content, MINOR when a skill row is added, MAJOR when a skill is removed or renamed. |
 | Same fix applied across many skills | Bump each affected skill separately (usually PATCH each). |
 | Two open PRs touch the same skill | Each bumps from `main`. The one that merges second rebases and bumps again from the new `main` value — a conflict on the `version:` line is expected; resolve it by re-bumping, never by keeping either side as-is. |
 | Changes only outside `skills/` | No skill bump: evals, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, CI, plugin manifests. |
-| Plugin manifests (`.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`) | Bumped by the maintainer at release time, all three to the same value: PATCH if only skill PATCHes shipped, MINOR if any skill was added or got MINOR/MAJOR, MAJOR only for a breaking plugin-level change (install layout, skill removed or renamed). |
+| Plugin version (`manifest.source.json`, synced to every platform manifest) | One unified version for all plugins. Any skill change bumps it in the same PR: run `node tools/bump-plugin-version.js` (level derived from the skill bumps: PATCH, MINOR for a new skill or any MINOR bump, MAJOR for a MAJOR bump or removed skill; pass `patch\|minor\|major` to override). It bumps from the last published `vMAJOR.MINOR.PATCH` tag or the base branch plugin version if no such tag exists. `scripts/check-versions.sh` fails if it was not bumped. |
 
 ### Check before opening a PR
 
@@ -164,7 +164,7 @@ Every skill carries its own semver in `metadata.version` (`MAJOR.MINOR.PATCH`). 
 scripts/check-versions.sh catalystbyzoho/main   # or origin/main when origin is the upstream repo
 ```
 
-It lists every changed skill with its old and new version and fails if a changed skill was not bumped, a version went down, or a new skill does not start at `X.0.0`.
+It lists every changed skill with its old and new version and fails if a changed skill was not bumped, a version went down, or a new skill does not start at `2.0.0`.
 
 ---
 
@@ -174,7 +174,7 @@ It lists every changed skill with its old and new version and fails if a changed
 - Do not create reference files that duplicate content already in another service's references. Cross-link instead.
 - Do not use the headings "Troubleshooting", "Gotchas", or "Known Issues" — use `## Common Errors`.
 - Do not skip the `## How It Works` section. Agents rely on it for decision flow.
-- Do not set `version: "1.0.0"` on new skills — inherit the current repo version (`2.0.0`).
+- Start new skills at `2.0.0`. The plugin version `2.2.0` is separate from skill versions.
 - Do not use decorative emoji in headings or prose. Only two uses are allowed: `⚠️` for inline warning callouts, and `✅`/`❌` as Yes/No cells in availability tables. Literal CLI output quoted in a code block is left verbatim.
 
 ---

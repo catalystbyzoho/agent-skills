@@ -18,12 +18,14 @@ via Slate, and ship without managing servers.
 
 ## From zero to deployed — the walkthrough
 
+> **CLI 2.x syntax:** CLI 2.x (needs Node 24.15.0 or later) rejects `-ni` and colon commands. Use `--non-interactive` and space-separated commands, for example `catalyst status --json` instead of `catalyst whoami`, `catalyst project list` instead of `catalyst project:list`, `catalyst functions add` instead of `catalyst functions:add`, and `catalyst slate create` instead of `catalyst slate:create`. The examples below use the 1.x form. Run `catalyst --version` first and translate them for 2.x.
+
 ### Step 1 — Install CLI and log in
 
 ```bash
 npm install -g zcatalyst-cli
 catalyst login          # opens browser auth, stores credentials locally
-catalyst whoami         # confirm logged-in user
+catalyst whoami         # CLI 1.x: confirm logged-in user. CLI 2.x: catalyst status --json
 ```
 
 ### Step 2 — Find your Org ID
@@ -41,14 +43,14 @@ Copy that number — you'll need it when prompted during `catalyst init`.
 
 ```bash
 # Step 1: get your project ID
-catalyst project:list --org <orgId>
+catalyst project:list --org <orgId>    # CLI 2.x: catalyst project list --org <orgId>
 
 # Step 2: initialize — both --org and -p are required
 mkdir my-app && cd my-app
-catalyst init --org <orgId> -p <projectId> -ni
+catalyst init --org <orgId> -p <projectId> -ni    # CLI 2.x: --non-interactive
 ```
 
-This creates **only** `.catalystrc`. `catalyst.json` does **not** exist yet — it is created automatically the first time you run `catalyst functions:add -ni` (or another feature command like `catalyst slate:create -ni`). This is expected; do not treat the absence of `catalyst.json` after `init -ni` as an error.
+This creates **only** `.catalystrc`. `catalyst.json` does **not** exist yet — it is created automatically the first time you run `catalyst functions:add -ni` (CLI 2.x: `catalyst functions add --non-interactive`) or another feature command like `catalyst slate:create -ni` (CLI 2.x: `catalyst slate create --non-interactive`). This is expected; do not treat the absence of `catalyst.json` after non-interactive init as an error.
 
 #### Interactive mode
 
@@ -214,7 +216,7 @@ If your Slate frontend calls a function and you get a CORS error in production:
 | Error | Cause | Fix |
 |-------|-------|-----|
 | `catalyst: command not found` | CLI not installed globally | Run `npm install -g zcatalyst-cli` |
-| `catalyst.json` missing after `init -ni` | Expected — NI init only creates `.catalystrc` | Run `catalyst functions:add --name <n> --type <t> --stack <s> -ni` to create it |
+| `catalyst.json` missing after non-interactive init | Expected — NI init only creates `.catalystrc` | CLI 2.x: `catalyst functions add --name <n> --type <t> --stack <s> --non-interactive`. CLI 1.x: `catalyst functions:add --name <n> --type <t> --stack <s> -ni` |
 | `catalyst.json` is `{}` after interactive init | No features selected during init prompts | Re-run `catalyst init` and select at least one feature, or run `catalyst functions:add` |
 | Function 401 in browser but works with curl | Authentication required in Security Rules | Set `authentication` to `optional` in the function's Security Rules (Console — it is NOT a `catalyst-config.json` field; the only valid values are `optional`/`required`) |
 | CORS error in production frontend | Domain not in Authorized Domains | Add the Slate/frontend domain in Console → Settings → Authorized Domains and enable CORS toggle |

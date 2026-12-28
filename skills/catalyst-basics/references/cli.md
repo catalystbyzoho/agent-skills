@@ -42,7 +42,7 @@ These flags can be used with any command:
 | `--dc` | Data center region: `us`, `eu`, `in`, `au`, `jp`, `sa`, `ca` |
 | `--verbose` | Enable verbose/debug output for troubleshooting |
 | `-h`, `--help` | Show help for a command |
-| `-ni`, `--non-interactive` | Skip all interactive prompts — requires CLI v1.27.0+. Equivalent env var: `ZCATALYST_NON_INTERACTIVE=1` |
+| `-ni`, `--non-interactive` | Skip all interactive prompts — requires CLI v1.27.0+. CLI 2.x env var: `CATALYST_NON_INTERACTIVE=1`. CLI 1.x env var: `ZCATALYST_NON_INTERACTIVE=1` |
 
 ---
 
@@ -130,6 +130,8 @@ catalyst project:reset
 ## Initialization & Setup
 
 ### CLI Version Pre-flight
+
+> **CLI 2.x syntax:** CLI 2.x (needs Node 24.15.0 or later) rejects `-ni` and colon commands. Use `--non-interactive` and space-separated commands, for example `catalyst functions add` instead of `catalyst functions:add`, `catalyst project use` instead of `catalyst project:use`, and `catalyst config list` instead of `catalyst config:list`. The examples below use the 1.x form. Run `catalyst --version` first and translate them for 2.x.
 
 All `-ni` (non-interactive) flags require CLI **v1.27.0 or later**. Verify before using any `-ni` command:
 
